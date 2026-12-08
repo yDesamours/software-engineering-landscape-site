@@ -1,0 +1,65 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Tickets arrive from personal email addresses, and a nightly sync copies 38 customer attributes into the help desk, so an agent sees \"Basic\" four hours after an upgrade.",
+      "options": [
+        "27.1a",
+        "27.1b",
+        "26.2a",
+        "27.2a"
+      ],
+      "answer": "27.1a",
+      "why": "Connect the help desk to live product data: identify the customer reliably (in-app support, verified identity), and show current account context in the agent's view instead of copying it nightly.",
+      "trap": {
+        "option": "26.2a",
+        "text": "Diagnostics help once you know which account it is; here the ticket isn't even linked to one."
+      }
+    },
+    {
+      "situation": "An Android release loses offline job notes. Over five weeks, 60 tickets become nine separate engineering issues, escalated in Slack in different words, and customers are never told it's fixed.",
+      "options": [
+        "27.1b",
+        "27.1a",
+        "27.3a",
+        "24.3a"
+      ],
+      "answer": "27.1b",
+      "why": "Escalation needs one path: link tickets to a single issue, include what engineering needs to reproduce it, own the issue's status, and notify every linked customer when the fix actually reaches them.",
+      "trap": {
+        "option": "24.3a",
+        "text": "It's a bug, not an incident; the problem is how tickets turn into engineering work."
+      }
+    },
+    {
+      "situation": "The help center describes a calendar that half the customers no longer see, and explains a deposit feature without saying it's only on the Pro plan.",
+      "options": [
+        "27.2a",
+        "27.1a",
+        "26.2b",
+        "25.3b"
+      ],
+      "answer": "27.2a",
+      "why": "A knowledge base must match the product each customer has: content tied to features, flags and plans, owned and reviewed with releases, and measured by resolution rather than views.",
+      "trap": {
+        "option": "26.2b",
+        "text": "Flags explain why screens differ; the help content has to follow them."
+      }
+    },
+    {
+      "situation": "Feedback lives in 1,800 tagged tickets, CRM notes, a Slack channel and a voting board whose top item, dark mode, was pushed by trial users.",
+      "options": [
+        "27.3a",
+        "27.1b",
+        "16.2",
+        "28.4a"
+      ],
+      "answer": "27.3a",
+      "why": "Turn feedback into evidence: capture the problem behind each request, link it to the account (its revenue, plan, usage), and weigh it with usage data, not vote counts.",
+      "trap": {
+        "option": "16.2",
+        "text": "Product metrics show behaviour; this is gathering and weighing what customers say."
+      }
+    }
+  ]
+}

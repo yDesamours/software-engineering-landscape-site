@@ -1,0 +1,125 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "400 agents poll the escalation queue every five seconds for an event that arrives once a minute, and still sometimes see a ticket only after another agent has claimed it.",
+      "options": [
+        "9.1a",
+        "9.2",
+        "9.1b",
+        "9.4"
+      ],
+      "answer": "9.1a",
+      "why": "When the server knows first, it should tell clients: long polling, SSE or WebSockets, chosen by direction, frequency and the infrastructure in between.",
+      "trap": {
+        "option": "9.2",
+        "text": "SSE is one answer; the question first is whether to keep polling at all."
+      }
+    },
+    {
+      "situation": "A technician's phone drops in a car park and the server shows him online for hours. Another reconnects after a tunnel and silently misses three job assignments.",
+      "options": [
+        "9.1b",
+        "9.3a",
+        "9.1c",
+        "9.2"
+      ],
+      "answer": "9.1b",
+      "why": "A connection's lifecycle needs heartbeats to detect dead peers, resumption from the last event a client saw, and reconnection with backoff and jitter.",
+      "trap": {
+        "option": "9.3a",
+        "text": "Presence builds on this, but the missing pieces are heartbeats and resume."
+      }
+    },
+    {
+      "situation": "Chat works on one Node process holding every socket. With three pods, a message posted on one pod never reaches attendees connected to the others.",
+      "options": [
+        "9.1c",
+        "9.4",
+        "9.1b",
+        "9.3b"
+      ],
+      "answer": "9.1c",
+      "why": "Once connections span nodes, a broadcast needs a backplane (pub/sub between nodes) or routing that keeps a room's members together.",
+      "trap": {
+        "option": "9.4",
+        "text": "Choosing which broker to use comes after recognizing that you need one."
+      }
+    },
+    {
+      "situation": "A CI build log streamed over SSE arrives in bursts behind nginx and dies every sixty seconds on the load balancer's idle timeout.",
+      "options": [
+        "9.2",
+        "9.1b",
+        "9.1a",
+        "9.3b"
+      ],
+      "answer": "9.2",
+      "why": "SSE in production needs proxy buffering turned off, regular comment heartbeats under idle timeouts, event IDs with Last-Event-ID for resumption, and attention to HTTP/1.1 connection limits.",
+      "trap": {
+        "option": "9.1b",
+        "text": "These are SSE's specific production settings rather than general connection lifecycle."
+      }
+    },
+    {
+      "situation": "Agents show as online forever after their laptops sleep, because \"online\" is a column set on connect and cleared on disconnect.",
+      "options": [
+        "9.3a",
+        "9.1b",
+        "9.1c",
+        "9.3c"
+      ],
+      "answer": "9.3a",
+      "why": "Presence is a lease, not a flag: refreshed by heartbeats and expiring on its own, counted per connection across tabs and devices, and broadcast with damping so it doesn't flicker.",
+      "trap": {
+        "option": "9.1b",
+        "text": "Detecting dead connections helps, but presence also has to survive multiple tabs and expire by itself."
+      }
+    },
+    {
+      "situation": "900 robots each publish ten updates a second. The operators' console receives 9,000 messages a second, pins the browser's main thread, and the map redraws at four frames a second.",
+      "options": [
+        "9.3b",
+        "9.1c",
+        "9.4",
+        "9.2"
+      ],
+      "answer": "9.3b",
+      "why": "Send state at the rate humans can see: coalesce on the server, send only what's on screen, send snapshots plus deltas, and treat different data (positions, counters, alerts) differently.",
+      "trap": {
+        "option": "9.4",
+        "text": "A faster broker would deliver the same 9,000 messages a second to a browser that can't use them."
+      }
+    },
+    {
+      "situation": "Responders type into a shared runbook during an incident. Whole-document autosave overwrites each other's paragraphs; a version check turns that into constant 409 errors.",
+      "options": [
+        "9.3c",
+        "7.4a",
+        "9.3a",
+        "9.1c"
+      ],
+      "answer": "9.3c",
+      "why": "Concurrent editing needs operations that merge: operational transformation or CRDTs, so edits from several people converge without locking or losing work.",
+      "trap": {
+        "option": "7.4a",
+        "text": "Preconditions make the conflict visible. Collaborative editing needs it resolved."
+      }
+    },
+    {
+      "situation": "Bids reach watchers through Redis Pub/Sub, which drops messages for subscribers that are briefly disconnected. Someone asks why the team runs both Redis and Kafka.",
+      "options": [
+        "9.4",
+        "9.1c",
+        "9.3b",
+        "37.2b"
+      ],
+      "answer": "9.4",
+      "why": "Fan-out substrates differ in delivery guarantees, retention, ordering and cost: fire-and-forget pub/sub, a log with replay, or a managed real-time service. Choose by what a missed message costs.",
+      "trap": {
+        "option": "37.2b",
+        "text": "37.2b covers Kafka consumer groups. This is choosing what fans live updates out."
+      }
+    }
+  ]
+}

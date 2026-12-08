@@ -1,0 +1,125 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "The ticketing API has POST /api/getTickets, POST /api/getTicketDetail and POST /api/createTicket. Caches, retries and client libraries can't tell which calls are safe to repeat.",
+      "options": [
+        "7.1a",
+        "7.1b",
+        "7.2",
+        "7.3b"
+      ],
+      "answer": "7.1a",
+      "why": "Resources with standard methods carry meaning every intermediary understands: GET is safe and cacheable, PUT and DELETE are idempotent, POST is neither. Verbs in URLs throw that away.",
+      "trap": {
+        "option": "7.2",
+        "text": "Documenting the endpoints wouldn't give caches and retries the semantics they need."
+      }
+    },
+    {
+      "situation": "Four clients each reimplement \"can this order be cancelled?\" from its status. The server's rule changes, and the iOS app shows a Cancel button that now fails.",
+      "options": [
+        "7.1b",
+        "7.1a",
+        "7.3b",
+        "7.2"
+      ],
+      "answer": "7.1b",
+      "why": "Hypermedia lets the server say what's possible now: a cancel link or action appears in the response only when cancelling is allowed, so clients stop copying business rules.",
+      "trap": {
+        "option": "7.3b",
+        "text": "The failure is an error response, but the cause is clients guessing rules the server already knows."
+      }
+    },
+    {
+      "situation": "A partner nine time zones away asks whether customer_id is required. It's optional in the request model, NOT NULL in the database, and defaulted three layers down.",
+      "options": [
+        "7.2",
+        "7.3a",
+        "7.1a",
+        "7.3b"
+      ],
+      "answer": "7.2",
+      "why": "An OpenAPI description generated from, or checked against, the running code becomes the contract: required fields, formats, examples and errors, testable in CI rather than discovered by email.",
+      "trap": {
+        "option": "7.3a",
+        "text": "Validation is part of it, but the partner's problem is that nothing tells them the contract."
+      }
+    },
+    {
+      "situation": "Validation for one endpoint lives in five places: the gateway schema, DTO annotations, the service, the database and a frontend form. They disagree about whether an amount of zero is allowed.",
+      "options": [
+        "7.3a",
+        "7.2",
+        "7.3b",
+        "7.3d"
+      ],
+      "answer": "7.3a",
+      "why": "Parse input once at the boundary into types that can only hold valid values; keep business rules in the domain and invariants in the database, each checking what only it can.",
+      "trap": {
+        "option": "7.2",
+        "text": "The contract describes input; deciding where each rule is enforced is the validation design."
+      }
+    },
+    {
+      "situation": "A payments integration gets {\"error\": \"Invalid request\"}, {\"message\": \"Not found\"} and HTML 502 pages, and can't tell whether to retry, show the user something, or alert someone.",
+      "options": [
+        "7.3b",
+        "7.3a",
+        "7.1a",
+        "7.4a"
+      ],
+      "answer": "7.3b",
+      "why": "Errors are part of the API: one format (such as RFC 9457 problem details), stable machine-readable codes, the right status, field-level details, and a clear signal of whether retrying can help.",
+      "trap": {
+        "option": "7.3a",
+        "text": "Validation produces some of these errors, but the client's problem is that they're unreadable."
+      }
+    },
+    {
+      "situation": "Page 5,000 of /orders?page=… times out, and a nightly export that pages through the list returns some orders twice and misses others while new orders arrive.",
+      "options": [
+        "7.3c",
+        "7.4b",
+        "7.3d",
+        "6.2b"
+      ],
+      "answer": "7.3c",
+      "why": "Offset pagination reads and discards every earlier row and shifts when data changes. Cursor (keyset) pagination on a stable, unique sort key is fast at any depth and doesn't skip or repeat.",
+      "trap": {
+        "option": "6.2b",
+        "text": "The index is fine. OFFSET still has to walk past 250,000 rows."
+      }
+    },
+    {
+      "situation": "A partner syncs 10,000 contacts one request at a time. The new batch endpoint doesn't say what happens to the other 9,999 when item 4,312 has an invalid email.",
+      "options": [
+        "7.3d",
+        "7.3c",
+        "7.3a",
+        "7.4a"
+      ],
+      "answer": "7.3d",
+      "why": "Bulk endpoints need explicit semantics: all-or-nothing or per-item results, idempotency for retries, limits, and an asynchronous job for work too large for one request.",
+      "trap": {
+        "option": "7.3a",
+        "text": "Validating the item is easy; deciding what the batch does about it is the design."
+      }
+    },
+    {
+      "situation": "Two support agents load the same ticket; one sets the priority, the other assigns it a minute later, and the first change silently disappears.",
+      "options": [
+        "7.4a",
+        "7.3b",
+        "9.3c",
+        "7.1a"
+      ],
+      "answer": "7.4a",
+      "why": "ETags with If-Match turn a lost update into a 412 the client can handle; If-None-Match on reads lets unchanged resources return 304 without a body.",
+      "trap": {
+        "option": "9.3c",
+        "text": "Collaborative editing merges concurrent edits live. Two form saves only need a precondition."
+      }
+    }
+  ]
+}

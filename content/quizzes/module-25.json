@@ -1,0 +1,140 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Strings are moved into en.json and sent for translation. Code like `${count} file${count === 1 ? \"\" : \"s\"} deleted` comes back wrong in Polish, which has more than two plural forms.",
+      "options": [
+        "25.1a",
+        "25.2a",
+        "25.1b",
+        "25.3b"
+      ],
+      "answer": "25.1a",
+      "why": "Messages are whole sentences with placeholders, plural rules and gender select handled by the message format (ICU MessageFormat), so translators can follow each language's grammar.",
+      "trap": {
+        "option": "25.2a",
+        "text": "The pipeline delivers translations; the messages themselves can't express Polish plurals."
+      }
+    },
+    {
+      "situation": "A German employee types 1.234,50 for a hotel bill and is reimbursed €1.23. The hotfix replaces commas with dots and breaks every American amount.",
+      "options": [
+        "25.1b",
+        "25.1a",
+        "25.2d",
+        "25.1c"
+      ],
+      "answer": "25.1b",
+      "why": "Text isn't the value. Parse and format numbers, money and dates with locale-aware APIs (Intl), store amounts as integers in minor units with a currency, and never guess the format from the string.",
+      "trap": {
+        "option": "25.2d",
+        "text": "Forms assume one country, but this is specifically number parsing."
+      }
+    },
+    {
+      "situation": "Spring classes booked in September move by an hour when Mexico abolishes daylight saving, and a Madrid class stored as an instant plus seven days drifts when the clocks change.",
+      "options": [
+        "25.1c",
+        "25.1b",
+        "10.3a",
+        "25.3a"
+      ],
+      "answer": "25.1c",
+      "why": "Future local events must be stored as local time plus a time-zone ID, converted to instants as late as possible; instants are for things that already happened. Time-zone rules change.",
+      "trap": {
+        "option": "10.3a",
+        "text": "Scheduled jobs share the problem, but this is how the bookings themselves are stored."
+      }
+    },
+    {
+      "situation": "Translations take three to five days, so releases wait or ship half-translated, and the German pricing page keeps a promise marketing removed because the message ID didn't change.",
+      "options": [
+        "25.2a",
+        "25.1a",
+        "25.3b",
+        "26.2b"
+      ],
+      "answer": "25.2a",
+      "why": "A continuous localization pipeline: messages extracted from code, sent to a translation system as they change, tracked per locale, with rules for shipping what isn't translated yet.",
+      "trap": {
+        "option": "25.3b",
+        "text": "25.3b is user content in the database; these are the interface messages."
+      }
+    },
+    {
+      "situation": "In Hebrew, half the layout mirrors and half doesn't, mixed-direction notifications scramble, and \"Änderungen speichern\" is cut off in a 120-pixel button.",
+      "options": [
+        "25.2b",
+        "25.2c",
+        "25.1a",
+        "22.4"
+      ],
+      "answer": "25.2b",
+      "why": "Build with logical CSS properties (start and end, not left and right), isolate mixed-direction text, and design for text that is 30% longer or in other scripts.",
+      "trap": {
+        "option": "25.2c",
+        "text": "25.2c compares and sorts text; this is how it's laid out."
+      }
+    },
+    {
+      "situation": "The directory lists José twice (two Unicode forms), Turkish colleagues can't find each other because two different lowercasings disagree, and sorting puts capitals before lowercase.",
+      "options": [
+        "25.2c",
+        "25.2b",
+        "25.2d",
+        "12.1a"
+      ],
+      "answer": "25.2c",
+      "why": "Normalize text (NFC) when storing, compare with a defined case folding, sort with a locale's collation, and count user-perceived characters, not bytes or code units.",
+      "trap": {
+        "option": "12.1a",
+        "text": "Search analysis helps, but the underlying issue is how text is compared at all."
+      }
+    },
+    {
+      "situation": "Checkout requires a Latin-letter last name of two characters, a state and a five-digit ZIP. Buyers in the UAE type 00000, and a Japanese buyer's email opens with the wrong name.",
+      "options": [
+        "25.2d",
+        "25.1b",
+        "25.2c",
+        "25.3a"
+      ],
+      "answer": "25.2d",
+      "why": "Forms model one country by accident. Ask for a full name and what to call someone, use address formats per country, and store phone numbers in E.164 after parsing them with a library.",
+      "trap": {
+        "option": "25.1b",
+        "text": "Formatting values is related, but the form's fields themselves assume one country."
+      }
+    },
+    {
+      "situation": "Language follows the IP address, es-MX falls back to Spain's Spanish, and cancellation emails go out in the operator's language because the job carries the operator's locale.",
+      "options": [
+        "25.3a",
+        "25.2a",
+        "25.1c",
+        "14.5"
+      ],
+      "answer": "25.3a",
+      "why": "Negotiate the locale from explicit choice first, then Accept-Language, with sensible fallback chains; store each user's locale and use the recipient's for anything sent to them later.",
+      "trap": {
+        "option": "14.5",
+        "text": "Notification routing doesn't pick languages; locale resolution does."
+      }
+    },
+    {
+      "situation": "Listings live in title_de and title_fr columns. A host changes \"pets welcome\" to \"no pets\" and the translations still say pets are welcome; translating on each page view costs a fortune.",
+      "options": [
+        "25.3b",
+        "25.2a",
+        "25.1a",
+        "24.4"
+      ],
+      "answer": "25.3b",
+      "why": "Content in the database needs its own model: a source language per item, translations stored with the version they came from, re-translation when the source changes, and caching.",
+      "trap": {
+        "option": "25.2a",
+        "text": "The message pipeline handles interface strings, not hosts' listings."
+      }
+    }
+  ]
+}

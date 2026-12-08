@@ -1,0 +1,61 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Two withdrawals of 30 hit the same account at once. Each reads 100, computes 70 and writes it. Both commit without error; 60 left and the balance says 70.",
+      "options": ["6.5a", "6.5b", "6.4a", "6.3b"],
+      "answer": "6.5a",
+      "why": "Read Committed, the default, allows lost updates. Doing the arithmetic in SQL (balance = balance − 30 WHERE balance >= 30) fixes it without changing the isolation level; invariants across rows need a constraint or Serializable.",
+      "trap": { "option": "6.5b", "text": "6.5b is about a user's edit overwriting another's across two requests. Here two transactions race within milliseconds." }
+    },
+    {
+      "situation": "Dana and Priya both open client #412. Priya saves a new postcode; three minutes later Dana saves a different field, and Priya's postcode is back to the old one.",
+      "options": ["6.5b", "6.5a", "6.2a", "6.6"],
+      "answer": "6.5b",
+      "why": "The edit spans two requests and minutes of human time, so no database transaction covers it. A version column checked on save (optimistic locking) turns the silent overwrite into a conflict the user can resolve.",
+      "trap": { "option": "6.5a", "text": "No isolation level helps: Dana's read and write are in different transactions, minutes apart." }
+    },
+    {
+      "situation": "Adding a nullable column takes two milliseconds, yet the whole product goes down: the ALTER waits behind a 7-minute analytics query, and every new query queues behind the ALTER.",
+      "options": ["6.3a", "6.3b", "6.4b", "6.2c"],
+      "answer": "6.3b",
+      "why": "The ALTER needs an exclusive lock, and while it waits in the lock queue it blocks everything behind it. A short lock_timeout with retries, and expand/contract steps, make schema changes safe on a live table.",
+      "trap": { "option": "6.3a", "text": "6.3a is about versioning and applying migrations. The migration was right; the lock it waited for wasn't planned." }
+    },
+    {
+      "situation": "The order list renders 50 orders and issues 101 queries: one for the orders, then the customer and the items for each, as the template touches fields.",
+      "options": ["6.4a", "6.4b", "6.2b", "6.1"],
+      "answer": "6.4a",
+      "why": "Lazy-loaded associations turn field access into queries. Fetching what the page needs in one or two queries (joins or batched IN lookups) and asserting query counts in tests keep it from coming back.",
+      "trap": { "option": "6.2b", "text": "Each query is fast and indexed. There are simply a hundred of them." }
+    },
+    {
+      "situation": "The slow query log, set at one second, catches three queries a day from a nightly report. Meanwhile one 0.8 ms query runs 41 million times a day, nine hours of database time.",
+      "options": ["6.4b", "6.4a", "6.2b", "6.6"],
+      "answer": "6.4b",
+      "why": "Total time, not the slowest call, says where the database spends its day. pg_stat_statements ranks statements by total time; EXPLAIN (ANALYZE, BUFFERS) then shows why one of them is expensive.",
+      "trap": { "option": "6.4a", "text": "It may well be an N+1, but first you have to find it, and the slow log never will." }
+    },
+    {
+      "situation": "\"Pending orders for merchant 7, newest first\" takes 2.4 s on 200 million rows. An index on status is ignored, because 40% of orders are pending.",
+      "options": ["6.2b", "6.2a", "6.2c", "6.4b"],
+      "answer": "6.2b",
+      "why": "An index has to match the query's shape: equality columns first, then the sort column, (merchant_id, status, placed_at DESC), so the database reads 50 entries in order and stops.",
+      "trap": { "option": "6.2c", "text": "Partitioning doesn't help a query that the right index answers in milliseconds." }
+    },
+    {
+      "situation": "A 90-day retention DELETE on a 2.1 TB events table runs for six hours and is rolled back. Batched, it finishes, but the disk doesn't shrink and vacuum falls behind.",
+      "options": ["6.2c", "6.6", "6.3b", "6.2b"],
+      "answer": "6.2c",
+      "why": "Partition by time, and retention becomes dropping a whole partition: instant, no dead rows, no WAL flood. Archival and sharding are the next steps when one database can't hold the rest.",
+      "trap": { "option": "6.6", "text": "Nothing needs restoring. The problem is getting rid of old data cheaply." }
+    },
+    {
+      "situation": "A cleanup script meant for staging deletes 1.4 million subscriptions in production. The nightly dump would lose twelve hours of work, and the replica applied the delete 40 ms later.",
+      "options": ["6.6", "6.3a", "6.5a", "6.2c"],
+      "answer": "6.6",
+      "why": "A replica copies mistakes. Point-in-time recovery from base backups plus WAL, a stated recovery point and time objective, and restores that are actually rehearsed are what bring the rows back.",
+      "trap": { "option": "6.3a", "text": "Better migration discipline might have stopped the script. Getting the data back is 6.6." }
+    }
+  ]
+}

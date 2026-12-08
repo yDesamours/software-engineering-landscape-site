@@ -1,0 +1,95 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Three months after a new onboarding flow ships, nobody can say how many people started it, where they dropped off, or whether it beats the old flow, which was deleted in the same PR.",
+      "options": [
+        "16.1a",
+        "16.1b",
+        "16.2",
+        "16.4"
+      ],
+      "answer": "16.1a",
+      "why": "The production database records state, not behaviour. A tracking plan of named events with properties, emitted at the moments that matter and kept stable, is what lets those questions be answered.",
+      "trap": {
+        "option": "16.1b",
+        "text": "Funnels are built from events. Here the events don't exist yet."
+      }
+    },
+    {
+      "situation": "The same onboarding funnel converts at 31%, 19%, 52% or 61% depending on who built it: strict order or not, one session or a week, unique users or sessions.",
+      "options": [
+        "16.1b",
+        "16.2",
+        "16.5",
+        "16.1a"
+      ],
+      "answer": "16.1b",
+      "why": "A funnel or cohort is a definition: steps, ordering, conversion window, counting unit and entry criteria. Write it down once, and every number quoted from it is comparable.",
+      "trap": {
+        "option": "16.5",
+        "text": "Dashboards display the number; the disagreement is in how the funnel is defined."
+      }
+    },
+    {
+      "situation": "DAU/MAU rises from 0.24 to 0.31 and is reported as better engagement. In fact marketing turned off a channel of occasional users, and the dashboard's twelve tiles never changed a decision.",
+      "options": [
+        "16.2",
+        "16.3",
+        "16.1b",
+        "16.5"
+      ],
+      "answer": "16.2",
+      "why": "Product metrics should be few, tied to the value users get, paired with counter-metrics, and checked against how the number can move for the wrong reason.",
+      "trap": {
+        "option": "16.5",
+        "text": "Better dashboards won't help a metric that doesn't measure value."
+      }
+    },
+    {
+      "situation": "Eleven tickets say the app is slow while the dashboard shows an average response of 178 ms: 950 fast requests a second hide 50 report requests taking 2.8 seconds.",
+      "options": [
+        "16.3",
+        "16.2",
+        "19.4",
+        "22.1a"
+      ],
+      "answer": "16.3",
+      "why": "Averages hide the experience. Percentiles per endpoint, error rates by type, and service-level objectives measured where users feel them say what's actually slow.",
+      "trap": {
+        "option": "22.1a",
+        "text": "Profiling explains why a request is slow; first the metrics must show that it is."
+      }
+    },
+    {
+      "situation": "The ad pixel counts 1,412 signups, the product analytics tool 1,290 and the database 1,187. Each tool was added by a different team, straight into the page.",
+      "options": [
+        "16.4",
+        "16.1a",
+        "16.5",
+        "34.2a"
+      ],
+      "answer": "16.4",
+      "why": "Collect once, server-side where it matters, through one pipeline you own, and route to each tool from there, with the warehouse as the source of truth.",
+      "trap": {
+        "option": "34.2a",
+        "text": "Consent affects collection, but the discrepancy comes from three independent pipelines."
+      }
+    },
+    {
+      "situation": "The BI tool holds 212 dashboards, nine opened in the last month. A team finds three different \"active accounts\" numbers and writes a fourth.",
+      "options": [
+        "16.5",
+        "16.4",
+        "16.2",
+        "19.4"
+      ],
+      "answer": "16.5",
+      "why": "The consumption layer needs shared definitions (a semantic or metrics layer), dashboards with owners and expiry, annotations for releases, and a small set people trust.",
+      "trap": {
+        "option": "19.4",
+        "text": "19.4 covers operational dashboards for incidents; this is business analytics."
+      }
+    }
+  ]
+}

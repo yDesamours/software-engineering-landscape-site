@@ -1,0 +1,76 @@
+{
+  "lanes": { "t1": "transaction 1", "t2": "transaction 2", "db": "database", "alice": "Dr Alice", "bob": "Dr Bob" },
+  "state": { "balance": "account 7 balance", "out": "money withdrawn", "oncall": "on call, shift 4", "rule": "rule: at least one on call" },
+  "scenarios": [
+    {
+      "tab": "Lost update",
+      "lanes": ["t1", "db", "t2"],
+      "steps": [
+        { "t": "Two withdrawals of 30", "x": "Each one reads the balance, subtracts in the application, and writes the result back. Postgres's default level, Read Committed.",
+          "state": { "balance": "100", "out": "0" } },
+        { "t": "T1 reads 100", "msg": { "from": "t1", "to": "db", "label": "SELECT balance → 100" }, "x": "The application will compute 100 − 30 = 70.",
+          "state": { "balance": "100", "out": "0" } },
+        { "t": "T2 reads 100 too", "msg": { "from": "t2", "to": "db", "label": "SELECT balance → 100" }, "x": "T1 hasn't written anything yet, so T2 sees the same 100.",
+          "state": { "balance": "100", "out": "0" } },
+        { "t": "T1 writes 70 and commits", "msg": { "from": "t1", "to": "db", "label": "UPDATE balance = 70; COMMIT" }, "x": "Correct so far: one withdrawal, 70 left.",
+          "state": { "balance": "70", "out": "30" } },
+        { "t": "T2 writes 70 and commits", "msg": { "from": "t2", "to": "db", "label": "UPDATE balance = 70; COMMIT", "kind": "bad" }, "x": "T2 writes the value it computed from its own read. T1's withdrawal is overwritten.",
+          "state": { "balance": "70: wrong, should be 40", "out": "60" },
+          "verdict": ["bad", "Both committed, no constraint broke, no error: 30 left the system without leaving the account."] }
+      ]
+    },
+    {
+      "tab": "Fix: do the arithmetic in SQL",
+      "lanes": ["t1", "db", "t2"],
+      "steps": [
+        { "t": "One statement instead of read-then-write", "x": "UPDATE accounts SET balance = balance − 30 WHERE id = 7 AND balance >= 30. The read, the check and the write happen inside the database, on the current row.",
+          "state": { "balance": "100", "out": "0" } },
+        { "t": "T1 updates the row", "msg": { "from": "t1", "to": "db", "label": "SET balance = balance − 30 → 70" }, "x": "T1 now holds the row lock until it commits.",
+          "state": { "balance": "70 (uncommitted)", "out": "30" } },
+        { "t": "T2 has to wait", "msg": { "from": "t2", "to": "db", "label": "SET balance = balance − 30 … waits for the lock" }, "x": "T2 wants the same row, so it blocks until T1 finishes.",
+          "state": { "balance": "70 (uncommitted)", "out": "30" } },
+        { "t": "T1 commits", "msg": { "from": "t1", "to": "db", "label": "COMMIT" }, "x": "The lock is released.",
+          "state": { "balance": "70", "out": "30" } },
+        { "t": "T2 re-reads the row and applies its change", "msg": { "from": "t2", "to": "db", "label": "re-checks the row: 70 − 30 → 40; COMMIT", "kind": "good" }, "x": "After the wait, Postgres re-evaluates T2's WHERE on the newest version of the row, so the subtraction applies to 70, not to 100.",
+          "state": { "balance": "40: correct", "out": "60" },
+          "verdict": ["good", "No isolation change needed: the cheapest correct fix for a lost update on one row."] }
+      ]
+    },
+    {
+      "tab": "Write skew",
+      "lanes": ["alice", "db", "bob"],
+      "steps": [
+        { "t": "Two doctors, one rule", "x": "Each doctor's release checks that someone else is still on call. Even Repeatable Read (snapshot isolation) allows what follows.",
+          "state": { "oncall": "Alice, Bob", "rule": "holds" } },
+        { "t": "Alice checks", "msg": { "from": "alice", "to": "db", "label": "count on call → 2, fine" }, "x": "Two on call, so Alice may leave.",
+          "state": { "oncall": "Alice, Bob", "rule": "holds" } },
+        { "t": "Bob checks at the same moment", "msg": { "from": "bob", "to": "db", "label": "count on call → 2, fine" }, "x": "Bob's snapshot also shows two.",
+          "state": { "oncall": "Alice, Bob", "rule": "holds" } },
+        { "t": "Alice releases her row", "msg": { "from": "alice", "to": "db", "label": "UPDATE Alice off; COMMIT" }, "x": "She writes only her own row.",
+          "state": { "oncall": "Bob", "rule": "holds" } },
+        { "t": "Bob releases his row", "msg": { "from": "bob", "to": "db", "label": "UPDATE Bob off; COMMIT", "kind": "bad" }, "x": "A different row, so there's no write conflict and no lock to wait on. The fact his decision depended on was changed by Alice.",
+          "state": { "oncall": "nobody", "rule": "broken: lost" },
+          "verdict": ["bad", "Write skew: each transaction read a state the other invalidated. Locking the row you write doesn't help."] }
+      ]
+    },
+    {
+      "tab": "Fix: Serializable, with a retry",
+      "lanes": ["alice", "db", "bob"],
+      "steps": [
+        { "t": "Same code, SERIALIZABLE", "x": "The database now tracks what each transaction read, and refuses a commit that would produce a result no serial order could.",
+          "state": { "oncall": "Alice, Bob", "rule": "holds" } },
+        { "t": "Both check, both see 2", "msg": { "from": "alice", "to": "db", "label": "count → 2" }, "x": "Reads look exactly as before.",
+          "state": { "oncall": "Alice, Bob", "rule": "holds" } },
+        { "t": "Bob checks too", "msg": { "from": "bob", "to": "db", "label": "count → 2" }, "x": "Nothing has failed yet.",
+          "state": { "oncall": "Alice, Bob", "rule": "holds" } },
+        { "t": "Alice releases and commits", "msg": { "from": "alice", "to": "db", "label": "UPDATE Alice off; COMMIT" }, "x": "The first to commit wins.",
+          "state": { "oncall": "Bob", "rule": "holds" } },
+        { "t": "Bob's commit is refused", "msg": { "from": "bob", "to": "db", "label": "COMMIT → serialization failure (40001)", "kind": "bad" }, "x": "His read of 2 is no longer true, and the database knows it.",
+          "state": { "oncall": "Bob", "rule": "holds" } },
+        { "t": "The retry loop reruns Bob's transaction", "msg": { "from": "bob", "to": "db", "label": "retry: count → 1, release refused", "kind": "good" }, "x": "Serializable only works with a retry loop around the whole transaction. On the second run Bob sees he is the last one on call.",
+          "state": { "oncall": "Bob", "rule": "holds: correct" },
+          "verdict": ["good", "The invariant holds without a lock or a constraint: the case Serializable exists for."] }
+      ]
+    }
+  ]
+}

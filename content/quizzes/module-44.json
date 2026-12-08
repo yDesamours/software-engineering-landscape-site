@@ -1,0 +1,50 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "A blog post titled \"How We Scaled 10x\" gets no response. A benchmark claiming \"3x faster\" is disproved within an hour, and a terminal screenshot shows an internal hostname and the largest customer's name.",
+      "options": [
+        "44.3a",
+        "24.3b",
+        "2.5",
+        "31.4a"
+      ],
+      "answer": "44.3a",
+      "why": "Public technical writing explains why, what it replaced and what it cost, publishes benchmarks others can reproduce with their method and hardware, and goes through a review for what must not leak.",
+      "trap": {
+        "option": "2.5",
+        "text": "ADRs record decisions internally; writing for outside readers has other requirements."
+      }
+    },
+    {
+      "situation": "A 4-hour outage stopped every customer's signing flow. The public postmortem has been passed between legal and marketing for weeks, and a draft blames \"a junior engineer\".",
+      "options": [
+        "44.3a",
+        "24.3b",
+        "24.3a",
+        "32.1a"
+      ],
+      "answer": "44.3a",
+      "why": "A public postmortem is derived from the internal one for a different audience: what happened and what's changing, published promptly, blameless in public too, with written rules saying what needs legal review.",
+      "trap": {
+        "option": "24.3b",
+        "text": "The internal review finds contributing factors; telling customers about them is 44.3a."
+      }
+    },
+    {
+      "situation": "After an incident, the team's internal write-up names one root cause and a person. Nobody asks what made the mistake easy, and the same failure returns.",
+      "options": [
+        "24.3b",
+        "44.3a",
+        "24.3a",
+        "27.2a"
+      ],
+      "answer": "24.3b",
+      "why": "Incident reviews look for contributing factors and conditions rather than one root cause or a person to blame.",
+      "trap": {
+        "option": "44.3a",
+        "text": "Writing in public comes later; the internal review itself is 24.3b."
+      }
+    }
+  ]
+}

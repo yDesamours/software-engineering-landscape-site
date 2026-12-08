@@ -1,0 +1,61 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Every customer has a cloned stack: its own VM, database and DNS name. At forty customers, a security patch is a two-day job and one customer is stuck on an old schema after a failed migration.",
+      "options": ["5.1", "5.3c", "5.4b", "5.3a"],
+      "answer": "5.1",
+      "why": "Silo, bridge and pool models trade isolation against operating cost. Choosing deliberately, often pooled by default with dedicated tiers for those who pay for them, avoids running forty copies of everything.",
+      "trap": { "option": "5.3c", "text": "5.3c makes fleet migrations survivable. The prior question is whether you want a fleet at all." }
+    },
+    {
+      "situation": "340 queries each need a tenant filter. One written as a join on the wrong column returns another company's projects, and code review didn't catch it.",
+      "options": ["5.2a", "5.4a", "5.1", "5.2b"],
+      "answer": "5.2a",
+      "why": "If each query is right 99% of the time, 340 of them are all right about 3% of the time. The boundary has to be enforced below the application code: row-level security, a scoped repository layer, and tests that try to cross it.",
+      "trap": { "option": "5.4a", "text": "The tenant was resolved correctly. The query didn't apply it." }
+    },
+    {
+      "situation": "One customer's sync runs eighteen six-second reports at once. p99 for everyone jumps from 180 ms to 4.2 s while CPU sits at 41%: 18 of 20 pool connections are held.",
+      "options": ["5.2b", "5.4b", "5.2a", "5.3b"],
+      "answer": "5.2b",
+      "why": "The scarce resource is concurrency, which nobody graphs. Timeouts, bulkheads per workload class, and in-flight caps per tenant (not rate limits) keep one tenant from holding everyone's capacity.",
+      "trap": { "option": "5.4b", "text": "5.4b is about pools per dedicated database. This is one shared pool being monopolized." }
+    },
+    {
+      "situation": "create_tenant.sh does eleven steps. Step 3 created a Stripe subscription, step 4 timed out, and the tenant is half-created with a live subscription and no storage.",
+      "options": ["5.3a", "5.3b", "5.3c", "5.1"],
+      "answer": "5.3a",
+      "why": "Provisioning is a workflow across systems with no shared transaction: record each step, make each idempotent, resume from where it stopped, and give deletion and retention the same care.",
+      "trap": { "option": "5.3c", "text": "Moving and migrating tenants is 5.3c. Creating one reliably is the lifecycle." }
+    },
+    {
+      "situation": "Thirty-one hard-coded tenant names across fourteen files decide fiscal years, approval rules and email settings. Explaining one customer's behaviour needs grep and a developer.",
+      "options": ["5.3b", "5.3a", "5.2a", "5.4a"],
+      "answer": "5.3b",
+      "why": "Per-tenant variation belongs in data: settings resolved in layers, entitlements kept separate from feature flags, and a clear path from configuration to customer-defined behaviour.",
+      "trap": { "option": "5.4a", "text": "Knowing which tenant you're serving works fine. What's missing is where their differences live." }
+    },
+    {
+      "situation": "An ALTER TABLE across 400 tenant databases fails on tenant 218, which was running a six-minute report. The fleet is now split across two schema versions.",
+      "options": ["5.3c", "5.1", "5.4b", "5.3a"],
+      "answer": "5.3c",
+      "why": "A fleet migration needs expand-and-contract changes that work on both versions, lock timeouts with retries, per-tenant tracking of which version each is on, and code that tolerates the mix.",
+      "trap": { "option": "5.1", "text": "Changing the tenancy model is a bigger decision. This is running one change across the fleet you have." }
+    },
+    {
+      "situation": "Internal services pass X-Tenant-Id to act for a tenant. One route forgot to strip it from external requests, so a valid token for tenant 42 can read tenant 43.",
+      "options": ["5.4a", "5.2a", "5.2b", "5.3b"],
+      "answer": "5.4a",
+      "why": "The tenant must come from one trusted source (the verified token or hostname), be resolved once at the edge, and travel in context, never from a header any client can set.",
+      "trap": { "option": "5.2a", "text": "The queries filtered correctly, by the wrong tenant. Resolution is where it went wrong." }
+    },
+    {
+      "situation": "Forty dedicated-database tenants, a pool per tenant per instance with two idle connections each, across twelve instances: 960 connections doing nothing.",
+      "options": ["5.4b", "5.2b", "5.1", "5.3c"],
+      "answer": "5.4b",
+      "why": "Pools multiply by tenants and instances. Routing through a shared pooler, small or zero idle minimums, and placing tenants deliberately across databases keep connections proportional to work.",
+      "trap": { "option": "5.2b", "text": "No tenant is noisy here. The pool arithmetic is wrong for everyone at once." }
+    }
+  ]
+}

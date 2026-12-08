@@ -1,0 +1,149 @@
+[
+  {
+    "widget": "outbox-stepper",
+    "article": "37.2a",
+    "at": "end-of-section",
+    "section": "problem",
+    "caption": "Step through the three incidents, then the fix."
+  },
+  {
+    "widget": "partition-sim",
+    "article": "37.2b",
+    "at": "before-heading",
+    "heading": "failures-in-a-log-you-can-t-skip-one-event",
+    "caption": "Try it: scale the group, crash a pod, poison a partition."
+  },
+  {
+    "widget": "seq-stepper",
+    "data": "cache-stale-fill",
+    "article": "13.2a",
+    "at": "end-of-section",
+    "section": "problem",
+    "caption": "Step through bugs one and two, then the versioned fix."
+  },
+  {
+    "widget": "stampede-sim",
+    "article": "13.2b",
+    "at": "before-heading",
+    "heading": "4-probabilistic-early-expiration",
+    "caption": "Try it: let a hot key expire, then turn on single-flight or serve-stale."
+  },
+  {
+    "widget": "ratelimit-lab",
+    "article": "18.1",
+    "at": "before-heading",
+    "heading": "side-by-side",
+    "caption": "Try it: the same \"100 per minute\", five ways, against four kinds of traffic."
+  },
+  {
+    "widget": "hash-placement",
+    "article": "38.2a",
+    "at": "before-heading",
+    "heading": "geographic-partitioning",
+    "caption": "Try it: add a node, and count the keys that move under each scheme."
+  },
+  {
+    "widget": "seq-stepper",
+    "data": "isolation-anomalies",
+    "article": "6.5a",
+    "at": "end-of-section",
+    "section": "problem",
+    "caption": "Step through the lost update and write skew, each followed by its fix."
+  },
+  {
+    "widget": "retry-storm",
+    "article": "10.2a",
+    "at": "end-of-section",
+    "section": "how",
+    "caption": "Try it: take the carrier down and compare six retry policies."
+  },
+  {
+    "widget": "slow-dependency",
+    "article": "36.3a",
+    "at": "before-heading",
+    "heading": "decide-which-failures-are-optional",
+    "caption": "Try it: make recommendations slow, then add a timeout, a bulkhead or a breaker."
+  },
+  {
+    "widget": "lb-sim",
+    "article": "23.1b",
+    "at": "before-heading",
+    "heading": "checking-health",
+    "caption": "Try it: four ways to choose a backend, with exports, a black hole and stale counts."
+  },
+  {
+    "widget": "serverless-cost",
+    "article": "41.1a",
+    "at": "before-heading",
+    "heading": "6-tenants-in-an-event-driven-world",
+    "caption": "Try it: price a workload as functions and find where it crosses an always-on server."
+  },
+  {
+    "widget": "rollout-sim",
+    "article": "30.2b",
+    "at": "before-heading",
+    "heading": "7-where-traffic-routing-doesn-t-apply",
+    "caption": "Try it: release the tax bug four ways and count the orders it reaches."
+  },
+  {
+    "widget": "noisy-neighbor",
+    "article": "5.2b",
+    "at": "before-heading",
+    "heading": "the-part-that-isn-t-technical",
+    "caption": "Try it: Contoso's reports hold the pool. Which control gives it back?"
+  },
+  {
+    "widget": "sampling-sim",
+    "article": "19.3a",
+    "at": "before-heading",
+    "heading": "the-pipeline-is-production-infrastructure",
+    "caption": "Try it: which of the 400 failed shipments does each sampling policy keep?"
+  },
+  {
+    "widget": "seq-stepper",
+    "data": "oauth-code-flow",
+    "article": "4.1b",
+    "at": "before-heading",
+    "heading": "each-parameter-is-a-defence",
+    "caption": "Step through the code flow, then two attacks it's built to stop."
+  },
+  {
+    "widget": "seq-stepper",
+    "data": "webhook-security",
+    "article": "17.1c",
+    "at": "end-of-section",
+    "section": "problem",
+    "caption": "Step through the forged order, the signature that stops it, and the outbound half."
+  },
+  {
+    "widget": "seq-stepper",
+    "data": "csrf",
+    "article": "20.3",
+    "at": "before-heading",
+    "heading": "the-unifying-idea",
+    "caption": "Step through the forged transfer, SameSite's gaps, and the token that stops it."
+  },
+  {
+    "widget": "recovery-sim",
+    "article": "24.1a",
+    "at": "before-heading",
+    "heading": "proving-the-copy-is-real",
+    "caption": "Try it: recover from the bad DELETE with three backup setups and four habits."
+  },
+  {
+    "widget": "seq-stepper",
+    "data": "api-changes",
+    "article": "33.1a",
+    "at": "before-heading",
+    "heading": "the-breaks-you-can-t-avoid",
+    "caption": "Step through an addition that breaks, a rename done safely, and a sunset that holds."
+  },
+  {
+    "widget": "seq-stepper",
+    "data": "offline-sync",
+    "article": "42.1a",
+    "at": "before-heading",
+    "heading": "5-scope-what-each-user-may-see-and-when-that-changes",
+    "caption": "Step through a cursor that skips, a counter that holds, a retry applied once, and a per-field merge."
+  }
+]

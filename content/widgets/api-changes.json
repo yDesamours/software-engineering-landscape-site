@@ -1,0 +1,51 @@
+{
+  "lanes": { "api": "your API", "acct": "accounting integration", "old": "client on the old field", "new": "client that moved", "team": "integrator's team" },
+  "state": { "export": "integration's nightly export", "field": "response carries", "status": "old version", "users": "accounts still on it" },
+  "scenarios": [
+    {
+      "tab": "An addition that breaks",
+      "lanes": ["api", "acct"],
+      "steps": [
+        { "t": "employment_type gains \"contractor\"", "x": "Nothing was removed. The schema diff looks additive, and review agrees.",
+          "msg": { "from": "api", "to": "api", "label": "deploy: new enum value" }, "state": { "export": "running", "field": "full_time | part_time | contractor" } },
+        { "t": "A company hires a contractor", "x": "The next sync includes an employee whose type the integration has never seen.",
+          "msg": { "from": "api", "to": "acct", "label": "employment_type: \"contractor\"" }, "state": { "export": "running", "field": "full_time | part_time | contractor" } },
+        { "t": "The integration's switch throws", "x": "Each type maps to a ledger account, and the default branch throws. The export fails for 212 companies, unnoticed until month-end close.",
+          "msg": { "from": "acct", "to": "acct", "label": "switch(type) default → throw", "kind": "bad" }, "state": { "export": "failing for 212 companies: wrong", "field": "full_time | part_time | contractor" },
+          "verdict": ["bad", "Whether a change breaks depends on what clients do with it, not on the diff. Say in the contract that enums may grow, or put new values behind a version."] }
+      ]
+    },
+    {
+      "tab": "A rename, expanded then contracted",
+      "lanes": ["old", "api", "new"],
+      "steps": [
+        { "t": "Expand: both shapes, side by side", "x": "To split name into given_name and family_name, the API accepts both on requests and emits both on responses. Nobody breaks.",
+          "msg": { "from": "api", "to": "old", "label": "name + given_name + family_name" }, "state": { "field": "both shapes", "users": "everyone on name" } },
+        { "t": "Clients move across at their own pace", "x": "Per-account usage of the old field shows who still depends on it.",
+          "msg": { "from": "new", "to": "api", "label": "sends given_name, family_name" }, "state": { "field": "both shapes", "users": "38 accounts on name" } },
+        { "t": "The last clients are reached", "x": "Specific outreach to the accounts still reading name, through the deprecation process.",
+          "msg": { "from": "api", "to": "old", "label": "Deprecation header + email to the account" }, "state": { "field": "both shapes", "users": "0 accounts on name" } },
+        { "t": "Contract: remove the old field", "x": "Removing name is still a breaking change, made only once nobody depends on it.",
+          "msg": { "from": "api", "to": "new", "label": "given_name + family_name", "kind": "good" }, "state": { "field": "new shape only: correct", "users": "0 accounts on name" },
+          "verdict": ["good", "The same sequencing as a zero-downtime database migration, applied to a contract."] }
+      ]
+    },
+    {
+      "tab": "A sunset that holds",
+      "lanes": ["api", "acct", "team"],
+      "steps": [
+        { "t": "Deprecated: works as before, says so everywhere", "x": "The replacement is proven against real usage. Every response carries Deprecation and Sunset headers, and new accounts can't start using the old version.",
+          "msg": { "from": "api", "to": "acct", "label": "200 + Deprecation + Sunset: 30 June" }, "state": { "status": "deprecated, still working", "users": "1,100 accounts" } },
+        { "t": "Outreach to people who can act", "x": "Specific messages per integration: what they call, how often, and the guide for their case, sent to developers, not billing contacts.",
+          "msg": { "from": "api", "to": "team", "label": "you call /v1/send 40,000 times a day; here's the change" }, "state": { "status": "deprecated, still working", "users": "300 accounts" } },
+        { "t": "A brownout, announced in advance", "x": "For 30 minutes the old version returns exactly the error it will return after the sunset, while it can still be fixed.",
+          "msg": { "from": "api", "to": "acct", "label": "410 Gone (scheduled brownout)", "kind": "bad" }, "state": { "status": "brownout window", "users": "300 accounts" } },
+        { "t": "The forgotten job surfaces", "x": "The integrator's alerts fire on a batch job nobody remembered. They migrate it, weeks before the date.",
+          "msg": { "from": "acct", "to": "team", "label": "alert: reminders failing" }, "state": { "status": "deprecated, still working", "users": "12 accounts" } },
+        { "t": "The date holds", "x": "On 30 June the old version returns 410 with a link to the guide. Almost nobody is left, so nothing needs rolling back, and the next date will be believed.",
+          "msg": { "from": "api", "to": "acct", "label": "410 Gone + link to the migration guide", "kind": "good" }, "state": { "status": "removed: correct", "users": "almost none" },
+          "verdict": ["good", "A real date, measured per account, made felt before it arrives."] }
+      ]
+    }
+  ]
+}

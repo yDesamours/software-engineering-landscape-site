@@ -1,0 +1,80 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Six weeks of specification produce a \"fleet health\" release a year later. The predicted service intervals are ignored, and parts ordering is used by two customers.",
+      "options": [
+        "28.1a",
+        "28.4a",
+        "28.5a",
+        "28.2a"
+      ],
+      "answer": "28.1a",
+      "why": "Short timeboxes (Scrum) and limits on work in progress (Kanban) both shorten the loop between building something and learning whether it was right, so a wrong guess costs weeks instead of a year.",
+      "trap": {
+        "option": "28.4a",
+        "text": "Thin slices help, but the first lever is how long work runs before anyone checks it."
+      }
+    },
+    {
+      "situation": "The standup is a 35-minute report to the manager, planning is three hours of estimating unseen tickets, and the review is slides shown to the team itself.",
+      "options": [
+        "28.2a",
+        "28.3a",
+        "28.1a",
+        "32.2a"
+      ],
+      "answer": "28.2a",
+      "why": "Each Scrum event is a feedback loop meant to change something: the standup coordinates today's work, planning commits to a goal, the review shows working software to the people who asked, the retro changes the process.",
+      "trap": {
+        "option": "32.2a",
+        "text": "General meeting hygiene helps, but each of these events has a specific job it isn't doing."
+      }
+    },
+    {
+      "situation": "The product owner writes tickets but priorities come from a monthly steering group, two product owners split one team, and the Scrum Master mostly books rooms.",
+      "options": [
+        "28.3a",
+        "28.2a",
+        "32.4b",
+        "28.4a"
+      ],
+      "answer": "28.3a",
+      "why": "Scrum's roles are decision rights: one product owner who can say no and decides order, developers who decide how, and a Scrum Master who removes impediments.",
+      "trap": {
+        "option": "32.4b",
+        "text": "32.4b covers disagreements across teams; this is who owns which decisions inside one."
+      }
+    },
+    {
+      "situation": "The backlog has 640 items, the oldest four years old, and rent reminders are split into a database ticket, an API ticket and a UI ticket that each deliver nothing alone.",
+      "options": [
+        "28.4a",
+        "28.1a",
+        "28.5a",
+        "27.3a"
+      ],
+      "answer": "28.4a",
+      "why": "Slice work vertically so each item delivers something usable, keep the backlog short and honest, and make done mean in production and working, not merged.",
+      "trap": {
+        "option": "28.5a",
+        "text": "Forecasting needs thin slices first; here the items themselves are the problem."
+      }
+    },
+    {
+      "situation": "A \"three weeks\" said in a corridor became a date on a board presentation. Now the director asks when the receipts rebuild will be ready for January.",
+      "options": [
+        "28.5a",
+        "28.4a",
+        "28.1a",
+        "15.4a"
+      ],
+      "answer": "28.5a",
+      "why": "Answer \"when\" with a forecast, a range with a probability, from the team's own throughput (Monte Carlo over past delivery), and update it as work completes.",
+      "trap": {
+        "option": "28.4a",
+        "text": "Slicing helps forecasting, but the question here is how to give a date at all."
+      }
+    }
+  ]
+}

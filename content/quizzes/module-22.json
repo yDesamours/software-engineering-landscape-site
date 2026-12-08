@@ -1,0 +1,125 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "p99 rose from 80 ms to 310 ms and CPU from 40% to 70% with only 15% more traffic. Three guessed fixes over two weeks did nothing; one 30-second CPU profile found the cause.",
+      "options": [
+        "22.1a",
+        "22.1b",
+        "22.2",
+        "22.3a"
+      ],
+      "answer": "22.1a",
+      "why": "Measure before fixing: a CPU profile from production (flame graphs, pprof and similar) shows where time actually goes, and continuous profiling keeps that view available.",
+      "trap": {
+        "option": "22.2",
+        "text": "Doing less work comes after finding which work."
+      }
+    },
+    {
+      "situation": "Every endpoint on a reporting instance stalls for about 1.8 seconds every 30 to 60 seconds, and pods are OOMKilled about every six days.",
+      "options": [
+        "22.1b",
+        "22.1a",
+        "22.4",
+        "22.5b"
+      ],
+      "answer": "22.1b",
+      "why": "Garbage-collection pauses and slow leaks come from allocation patterns: heap dumps and allocation profiles show what's retained, and streaming large exports instead of building them in memory removes the spikes.",
+      "trap": {
+        "option": "22.1a",
+        "text": "CPU profiles miss this: the time goes to collecting garbage, and the memory to what's retained."
+      }
+    },
+    {
+      "situation": "A seat map built and tested on a 400-seat theater takes 4 ms. For a 42,000-seat stadium, an includes() scan inside a map makes every request do millions of comparisons.",
+      "options": [
+        "22.2",
+        "22.1a",
+        "22.3a",
+        "13.1a"
+      ],
+      "answer": "22.2",
+      "why": "The hot path should do proportional work: the right data structure (a Set or Map lookup instead of a scan), precomputation, and not recomputing what hasn't changed.",
+      "trap": {
+        "option": "13.1a",
+        "text": "Caching would hide it; fixing the quadratic loop removes it."
+      }
+    },
+    {
+      "situation": "A query takes 4 ms in staging, where 20,000 rows are spread evenly over 10 tenants. In production, one huge tenant gets a different plan and the widget times out.",
+      "options": [
+        "22.3a",
+        "6.2b",
+        "22.3b",
+        "22.5a"
+      ],
+      "answer": "22.3a",
+      "why": "Plans depend on data volume and distribution. Read EXPLAIN (ANALYZE, BUFFERS) on production-like data, watch for skewed tenants, and give the query an index that matches it.",
+      "trap": {
+        "option": "6.2b",
+        "text": "Indexing is the fix; noticing that production data chooses another plan is 22.3a's subject."
+      }
+    },
+    {
+      "situation": "A read replica finally takes half the load. Then employers click Publish and don't see the job in their list, because the next read went to a replica a second behind.",
+      "options": [
+        "22.3b",
+        "23.2a",
+        "22.3a",
+        "38.1a"
+      ],
+      "answer": "22.3b",
+      "why": "Replicas lag. Route reads that must see the user's own writes to the primary (or wait for the replica to catch up), and monitor lag as a first-class metric.",
+      "trap": {
+        "option": "23.2a",
+        "text": "23.2a covers the same lag from the scaling side; 22.3b is getting the routing and consistency right."
+      }
+    },
+    {
+      "situation": "Lighthouse in CI says the app is fast. Real-user monitoring on customers' phones says otherwise: one 640 KB bundle includes charting, every date locale and a rich-text editor.",
+      "options": [
+        "22.4",
+        "22.2",
+        "22.1a",
+        "16.3"
+      ],
+      "answer": "22.4",
+      "why": "Measure on users' devices (field data, Core Web Vitals) and send less: split code by route, lazy-load heavy features, and budget bundle size in CI.",
+      "trap": {
+        "option": "16.3",
+        "text": "Technical metrics on the server miss what the phone experiences."
+      }
+    },
+    {
+      "situation": "A load test of 500 virtual users hitting one endpoint reaches 2,400 requests per second. On launch day 900 a second arrive and the database hits 100% CPU within four minutes.",
+      "options": [
+        "22.5a",
+        "22.5b",
+        "22.3a",
+        "23.4"
+      ],
+      "answer": "22.5a",
+      "why": "A load test must resemble production: the real mix of endpoints, realistic data volumes and caches, arrival patterns, and a database the size of the real one.",
+      "trap": {
+        "option": "22.5b",
+        "text": "Finding the limit matters, but this test didn't resemble the traffic it was meant to predict."
+      }
+    },
+    {
+      "situation": "Capacity was planned from CPU: 50% at 200 requests per second, so 400 per instance. At 230, p99 hits 4 seconds because each instance's 16 connections can serve only about 267, and retries keep it broken after traffic falls.",
+      "options": [
+        "22.5b",
+        "22.5a",
+        "38.3a",
+        "10.2a"
+      ],
+      "answer": "22.5b",
+      "why": "Find the real limit (often a pool, not CPU), remember that latency rises steeply near saturation, and design for overload: shed load, bound queues and retries, so the system recovers when demand drops.",
+      "trap": {
+        "option": "38.3a",
+        "text": "The pool arithmetic is 38.3a's too, but the capacity plan and the failure to recover are 22.5b's."
+      }
+    }
+  ]
+}

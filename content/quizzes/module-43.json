@@ -1,0 +1,50 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Feature complete was nine weeks ago and status still says 90%. Testing finds 35 bugs a week, the team fixes 25, 70% of bugs are P1, and fixes cause a third of new bugs.",
+      "options": [
+        "43.1a",
+        "35.1a",
+        "35.4a",
+        "31.3a"
+      ],
+      "answer": "43.1a",
+      "why": "Converge a release with a bug bar that defines what blocks shipping, tracked find and fix rates, a freeze that narrows what may change, and scope cut early rather than waiting.",
+      "trap": {
+        "option": "35.1a",
+        "text": "Readiness asks whether the system can be operated; convergence asks whether the changes have stopped producing bugs."
+      }
+    },
+    {
+      "situation": "After buying a competitor, you learn the on-premises edition builds on one Windows machine in their office, the six services share a database, and the hosting bill is 2.6 times what you were shown.",
+      "options": [
+        "43.4a",
+        "31.4b",
+        "31.1",
+        "35.1a"
+      ],
+      "answer": "43.4a",
+      "why": "Assess a system you didn't write with evidence you produce: build it, deploy it, restore it, read the bills, licences and git history, and look for knowledge held by one person, before the decision.",
+      "trap": {
+        "option": "31.1",
+        "text": "The quality scan showed grade B; metrics point but don't replace building and restoring it yourself."
+      }
+    },
+    {
+      "situation": "Three teams are ready to launch and the system has alerts, runbooks and a load test. The question now is whether it can be run safely on day one.",
+      "options": [
+        "35.1a",
+        "43.1a",
+        "43.4a",
+        "24.3a"
+      ],
+      "answer": "35.1a",
+      "why": "Operational readiness is a separate question from convergence: verified evidence that the system can be operated, monitored and recovered.",
+      "trap": {
+        "option": "43.1a",
+        "text": "A release needs both answers; this one asks about operating the system, not about the bug curve."
+      }
+    }
+  ]
+}

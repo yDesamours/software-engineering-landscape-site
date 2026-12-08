@@ -1,0 +1,95 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Help-center search uses title ILIKE '%term%': it scans 40,000 rows, finds nothing for \"cancelling\" when the title says \"cancel\", and returns results in no useful order.",
+      "options": [
+        "12.1a",
+        "12.2",
+        "12.3a",
+        "12.3c"
+      ],
+      "answer": "12.1a",
+      "why": "Full-text search needs an inverted index with analysis (tokenizing, lowercasing, stemming) and a relevance score. Postgres full-text search or a dedicated engine, depending on how far you need to go.",
+      "trap": {
+        "option": "12.3c",
+        "text": "Typo tolerance comes later; even correctly spelled words don't match yet."
+      }
+    },
+    {
+      "situation": "Sorting search results by total returns nonsense because the first indexed document made total a text field, and changing the title's analyzer means reindexing everything.",
+      "options": [
+        "12.2",
+        "12.4",
+        "12.1a",
+        "12.3a"
+      ],
+      "answer": "12.2",
+      "why": "Documents should be shaped for the queries, not mirrored from tables; mappings must be explicit rather than guessed; and an alias in front of versioned indexes makes reindexing a switch.",
+      "trap": {
+        "option": "12.4",
+        "text": "Operations come later. The index was designed by accident."
+      }
+    },
+    {
+      "situation": "Searching \"wireless keyboard\" ranks a mouse pad whose short description contains the exact phrase above the actual keyboards.",
+      "options": [
+        "12.3a",
+        "12.3b",
+        "12.2",
+        "12.3c"
+      ],
+      "answer": "12.3a",
+      "why": "Relevance is tuned deliberately: field weights, phrase and proximity boosts, business signals such as popularity, and a judged set of queries to measure changes against.",
+      "trap": {
+        "option": "12.3b",
+        "text": "Facets don't change ranking; this is how matches are scored."
+      }
+    },
+    {
+      "situation": "After clicking Logitech in the brand filter, every other brand shows a count of zero, so a shopper can't add Keychron without starting over.",
+      "options": [
+        "12.3b",
+        "12.3a",
+        "12.4",
+        "12.2"
+      ],
+      "answer": "12.3b",
+      "why": "Each facet's counts should be computed with every filter except its own (post-filtering, or one aggregation per facet), so options in the same group stay visible and combinable.",
+      "trap": {
+        "option": "12.3a",
+        "text": "The ranking is fine; the counts were computed over the wrong set."
+      }
+    },
+    {
+      "situation": "Search-as-you-type shows nothing for \"l\", \"lo\" or \"log\", and nothing for the typo \"logitec\", because the index only matches whole, correctly spelled terms.",
+      "options": [
+        "12.3c",
+        "12.1a",
+        "12.3a",
+        "12.4"
+      ],
+      "answer": "12.3c",
+      "why": "Autocomplete needs prefix structures (edge n-grams, or a completion suggester) and fuzzy matching with limits, plus debouncing and cancelling stale requests in the client.",
+      "trap": {
+        "option": "12.1a",
+        "text": "The inverted index works; prefixes and typos need their own structures."
+      }
+    },
+    {
+      "situation": "An export script walks search results to page 2,000. Each request makes every shard collect and sort 10,020 hits, and p99 climbs to 3.4 seconds while CPU sits at 30%.",
+      "options": [
+        "12.4",
+        "7.3c",
+        "12.2",
+        "12.3a"
+      ],
+      "answer": "12.4",
+      "why": "Deep paging is expensive in a sharded engine: use search_after or a point-in-time cursor for exports, find the few query shapes that dominate cost, and cache what actually repeats.",
+      "trap": {
+        "option": "7.3c",
+        "text": "Same idea as API cursors, but the cost here is the engine's scatter and gather across shards."
+      }
+    }
+  ]
+}

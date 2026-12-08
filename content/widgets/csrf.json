@@ -1,0 +1,45 @@
+{
+  "lanes": { "evil": "attacker's page", "browser": "customer's browser", "bank": "bank.example.com", "ours": "the bank's own page" },
+  "state": { "money": "customer's account", "cookie": "cookie sent?", "check": "the bank checks" },
+  "scenarios": [
+    {
+      "tab": "The forged transfer",
+      "lanes": ["evil", "browser", "bank"],
+      "steps": [
+        { "t": "A logged-in customer opens an unrelated page", "x": "A forum post, an ad, a \"you've won\" email. The page contains only a hidden form aimed at the bank, and a line that submits it.",
+          "msg": { "from": "evil", "to": "browser", "label": "<form action=bank/transfer> auto-submit" }, "state": { "money": "£5,200", "cookie": "not yet", "check": "session, ownership, amount" } },
+        { "t": "The browser sends the form to the bank", "x": "The request goes to bank.example.com, so the browser attaches bank.example.com's session cookie, automatically.",
+          "msg": { "from": "browser", "to": "bank", "label": "POST /transfer to=attacker 5000 + session cookie", "kind": "bad" }, "state": { "money": "£5,200", "cookie": "yes, automatically", "check": "session, ownership, amount" } },
+        { "t": "Every check passes", "x": "Valid session, the account belongs to the caller, the amount is within limits. Nothing in the request looks different from one the customer meant to send.",
+          "msg": { "from": "bank", "to": "bank", "label": "session ✓ owner ✓ amount ✓ → transfer" }, "state": { "money": "£200: lost", "cookie": "yes, automatically", "check": "session, ownership, amount" },
+          "verdict": ["bad", "No credential was stolen: the attacker borrowed the customer's browser, which already had one."] }
+      ]
+    },
+    {
+      "tab": "SameSite=Lax, and its gaps",
+      "lanes": ["evil", "browser", "bank"],
+      "steps": [
+        { "t": "The session cookie is marked SameSite=Lax", "x": "Set explicitly. Relying on the browser default protects only Chromium users, and its default has a 2-minute exception after login.",
+          "state": { "money": "£5,200", "cookie": "Lax", "check": "session, ownership, amount" } },
+        { "t": "The cross-site POST arrives without the cookie", "x": "Lax withholds cookies on cross-site POSTs and background requests, so the forged form arrives unauthenticated and fails.",
+          "msg": { "from": "browser", "to": "bank", "label": "POST /transfer (no cookie) → 401", "kind": "good" }, "state": { "money": "£5,200: correct", "cookie": "no", "check": "no session" } },
+        { "t": "But a state change reachable by GET still works", "x": "Lax still sends the cookie on top-level navigations. If GET /account/delete changes anything, a link does the attack.",
+          "msg": { "from": "evil", "to": "bank", "label": "<a href=bank/account/delete> + cookie", "kind": "bad" }, "state": { "money": "£5,200", "cookie": "yes, on top-level GET", "check": "session only" },
+          "verdict": ["bad", "SameSite is a layer, not the whole defence: it also trusts every subdomain as same-site."] }
+      ]
+    },
+    {
+      "tab": "The token the attacker can't know",
+      "lanes": ["ours", "browser", "bank", "evil"],
+      "steps": [
+        { "t": "The bank's own form carries a secret", "x": "The server generates an unpredictable token tied to the session and puts it in its own pages.",
+          "msg": { "from": "ours", "to": "browser", "label": "<input name=csrf value=a3f9…>" }, "state": { "money": "£5,200", "cookie": "yes", "check": "session + csrf token" } },
+        { "t": "A real transfer echoes it back", "x": "The server compares the token with the one it issued for this session.",
+          "msg": { "from": "browser", "to": "bank", "label": "POST /transfer csrf=a3f9… → ✓", "kind": "good" }, "state": { "money": "£5,150 (meant)", "cookie": "yes", "check": "token matches" } },
+        { "t": "The forged form can't include it", "x": "The same-origin policy stops the attacker's page from reading the bank's pages, so it fires blind, without the token.",
+          "msg": { "from": "evil", "to": "bank", "label": "POST /transfer csrf=??? → 403", "kind": "good" }, "state": { "money": "£5,150: correct", "cookie": "yes, but not enough", "check": "token missing" },
+          "verdict": ["good", "Require proof the request came from your page, and use SameSite as well, for depth."] }
+      ]
+    }
+  ]
+}

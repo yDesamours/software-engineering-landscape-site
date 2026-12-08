@@ -1,0 +1,54 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "A web API serving a steady 150 requests a second moves from containers to functions behind an API gateway. The monthly bill triples.",
+      "options": ["41.1a", "41.4b", "41.2a", "41.4a"],
+      "answer": "41.1a",
+      "why": "Functions charge per request and per GB-second. Work that would keep an always-on server busy most of the day costs more as functions; bursty work that would leave it idle costs less. Calculate the crossover before moving.",
+      "trap": { "option": "41.4b", "text": "41.4b tunes a serverless bill you've decided to keep. This workload's shape doesn't suit functions in the first place." }
+    },
+    {
+      "situation": "On Friday mornings the Java approval API scales out, and each new environment spends 4 to 6 seconds starting a JVM and a Spring context. After turning on snapshots, two environments end up with the same instance ID.",
+      "options": ["41.2a", "41.1a", "41.3a", "41.4a"],
+      "answer": "41.2a",
+      "why": "Cold starts come from INIT. Shrinking it, restoring from snapshots, or keeping environments warm all help, and snapshots copy whatever INIT created, so unique IDs, random seeds and credentials must be created after restore.",
+      "trap": { "option": "41.4a", "text": "Moving the API to containers is one answer, but the duplicated ID is a snapshot rule from 41.2a." }
+    },
+    {
+      "situation": "On the first of the month, 300 consumer environments start, each with a pool of 10 connections, and Postgres refuses connections for the whole product. After adding RDS Proxy, sessions are pinned and it barely helps.",
+      "options": ["41.3a", "41.3b", "41.3c", "41.2a"],
+      "answer": "41.3a",
+      "why": "Connections equal environments times pool size. Cap concurrency, use a pool of one, and put a pooling proxy in front, and avoid what pins a session: named prepared statements and session-level SET.",
+      "trap": { "option": "41.3b", "text": "A database that scales compute doesn't remove the connection arithmetic." }
+    },
+    {
+      "situation": "The database is sized for the biggest customer's launch day and runs at 6% CPU otherwise. Every pull request's preview shares one staging database, and incompatible migrations break each other.",
+      "options": ["41.3b", "41.3a", "41.4b", "41.1a"],
+      "answer": "41.3b",
+      "why": "Capacity that follows the load (Aurora Serverless v2), compute that scales to zero with copy-on-write branches per preview (Neon), or distributed SQL for multi-region writes fit spiky and disposable workloads.",
+      "trap": { "option": "41.3a", "text": "Nothing here is about connections. The database's size and shape don't match the workload." }
+    },
+    {
+      "situation": "A refactor reads the tenant from the first message of each batch of ten and writes all ten usage records under it. Nothing but correct code stops a function from writing another tenant's data.",
+      "options": ["41.3c", "41.3a", "41.4a", "41.2a"],
+      "answer": "41.3c",
+      "why": "Tenant-first keys make isolation easy; credentials scoped to one tenant (IAM conditions on the leading key) make it enforced, so a bug gets an access-denied error instead of corrupting someone else's data.",
+      "trap": { "option": "41.2a", "text": "41.2a's tenant concern is shared environments. Here the cloud's permissions should refuse the cross-tenant write." }
+    },
+    {
+      "situation": "The API writes to Postgres and then publishes to EventBridge, which invokes functions directly. Events vanish around deploys, and when search slows down its events are dropped after two retries.",
+      "options": ["41.4a", "41.1a", "41.3a", "41.4b"],
+      "answer": "41.4a",
+      "why": "The seam between containers and functions needs the same care as any service boundary: an outbox for the dual write, a queue per consumer so one slow consumer can't drop events, and one auth library and trace across both.",
+      "trap": { "option": "41.1a", "text": "Each function is fine on its own. The failures live in the seams between them." }
+    },
+    {
+      "situation": "In wedding season the photo-proofing bill reaches $6,800 though uploads grew only 40%. Nobody knows which function costs what; verbose logs and retries turn out to be large line items.",
+      "options": ["41.4b", "41.1a", "41.3b", "41.2a"],
+      "answer": "41.4b",
+      "why": "Measure cost per function first, then pull the levers: right-size memory (which is also CPU), batch, stop retrying what won't succeed, cut log volume and data transfer, and review the bill monthly.",
+      "trap": { "option": "41.1a", "text": "The workload suits functions. Nobody has looked at what each configuration choice costs." }
+    }
+  ]
+}

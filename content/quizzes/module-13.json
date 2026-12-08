@@ -1,0 +1,47 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "A new dashboard cache has a 4% hit rate. The key includes the chart's end time, which the frontend sets to \"now\", to the millisecond.",
+      "options": ["13.1a", "13.2b", "13.4a", "13.3a"],
+      "answer": "13.1a",
+      "why": "The key decides whether a cache works at all. A key that's unique per request is a write-only store. Rounding the time range collapses the key space, and the key must also include everything that changes the answer, such as the viewer's permission scope.",
+      "trap": { "option": "13.4a", "text": "Nothing is wrong with the cache server. The entries are simply never asked for twice." }
+    },
+    {
+      "situation": "A customer still shows as Free hours after upgrading, in a cache whose TTL is five minutes. Nobody can reproduce it. The write path updates the row, then deletes the key.",
+      "options": ["13.2a", "13.3a", "13.2b", "13.1a"],
+      "answer": "13.2a",
+      "why": "A reader missed, read the old row, was paused, and filled the cache after the writer's delete, with a fresh TTL. Versioned entries refuse the late, older fill; a short TTL at least bounds it.",
+      "trap": { "option": "13.3a", "text": "The right key was deleted. The problem is the order of the fill and the delete, not knowing which keys to delete." }
+    },
+    {
+      "situation": "A story goes viral. Every 60 seconds, when its cached page expires, the database connection pool saturates, queries slow to seconds, and the load balancer returns 502s for about nine seconds.",
+      "options": ["13.2b", "13.4a", "13.2a", "13.1a"],
+      "answer": "13.2b",
+      "why": "Thousands of requests miss in the same instant and all run the same query: a stampede. Single-flight takes it down to one query per instance; serving stale while revalidating removes the miss entirely.",
+      "trap": { "option": "13.2a", "text": "Shortening or lengthening the TTL only changes how often or how badly the stampede happens." }
+    },
+    {
+      "situation": "A merchandiser changes a price. The product page updates, but category pages and search results show the old price, and a cleanup job running KEYS category:* froze Redis on a busy afternoon.",
+      "options": ["13.3a", "13.2a", "13.2b", "13.4a"],
+      "answer": "13.3a",
+      "why": "One row feeds an unknown number of entries. Recording dependencies at fill time (tags), or bumping a generation in the key so old entries become unreachable, answers \"which keys?\" without scanning.",
+      "trap": { "option": "13.4a", "text": "KEYS blocking Redis is an operational symptom. The cause is that nobody can list which entries depend on the product." }
+    },
+    {
+      "situation": "A bulk import writes 4 million entries into the shared Redis. Memory reaches its limit, and Redis starts rejecting writes, including sessions and the job queue that live in the same instance.",
+      "options": ["13.4a", "13.2b", "13.1a", "13.3a"],
+      "answer": "13.4a",
+      "why": "A cache is infrastructure with an eviction policy, a memory allocator and failure modes. The default noeviction policy rejects writes when full, and putting caches, sessions and queues in one instance shares that failure.",
+      "trap": { "option": "13.2b", "text": "This isn't a miss storm. The cache server itself refused to accept writes." }
+    },
+    {
+      "situation": "After every deploy, response times spike for ten minutes. The release bumps the key prefix, so all entries are unreferenced at once, and the database was sized for a 99% hit rate.",
+      "options": ["13.2b", "13.1a", "13.3a", "13.2a"],
+      "answer": "13.2b",
+      "why": "A cold cache is a stampede across every key at once. Jittered TTLs, warming, and knowing how much origin capacity a cold start needs are the miss path's design, not an afterthought.",
+      "trap": { "option": "13.1a", "text": "Versioning keys on deploy is correct. What's missing is a plan for the moment the whole cache is empty." }
+    }
+  ]
+}

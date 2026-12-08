@@ -1,0 +1,54 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Operations adds a ninth node to the recent-messages cache, which places each channel on hash(channel) % 8. For twenty minutes the cache is effectively empty and the database takes the full load.",
+      "options": ["38.2a", "38.2b", "38.3a", "38.4a"],
+      "answer": "38.2a",
+      "why": "With % N, every key's node depends on N, so going from 8 to 9 nodes moves about 89% of keys. Fixed slots with a slot-to-node table, or consistent hashing, move only the new node's share.",
+      "trap": { "option": "38.2b", "text": "There's no data to migrate in a cache. The placement function itself sends almost every key somewhere new." }
+    },
+    {
+      "situation": "A Postgres 14 to 18 upgrade uses logical replication. Within an hour, the retention job on the production primary fails: it can't delete from a table that has no replica identity.",
+      "options": ["38.1a", "38.4a", "38.1b", "38.2b"],
+      "answer": "38.1a",
+      "why": "Logical replication ships rows identified by key, so a published table without a primary key can't describe deletes and Postgres refuses them. Preflight checks for keys, schema changes and slot lag come before turning it on.",
+      "trap": { "option": "38.4a", "text": "CDC uses the same log decoding, but this is a migration between Postgres versions, which 38.1a covers." }
+    },
+    {
+      "situation": "Each hotel has its own database so check-ins work offline. A guest's surname correction at the front desk disappears after replication, because the desk server's clock is seven minutes behind.",
+      "options": ["38.1b", "38.1a", "38.5a", "38.2a"],
+      "answer": "38.1b",
+      "why": "With several writers, last-write-wins by timestamp silently discards writes whenever clocks drift. Detect concurrency first (version vectors), then choose a rule per field, and keep invariants like room inventory out of reach of merges.",
+      "trap": { "option": "38.5a", "text": "Time matters here only because a merge rule trusted wall clocks." }
+    },
+    {
+      "situation": "Shards are being split live. After switching 256 slots to a new shard, some app instances keep a cached map for 30 seconds and keep writing those slots to the old shard.",
+      "options": ["38.2a", "38.2b", "38.3a", "38.4a"],
+      "answer": "38.2b",
+      "why": "An online move needs every write to check ownership: fence the old owner per batch of slots, with an epoch the shard verifies, so a stale map gets a refusal or a redirect instead of a lost write.",
+      "trap": { "option": "38.2a", "text": "38.2a chooses the slot map. Moving slots safely while writes continue is 38.2b." }
+    },
+    {
+      "situation": "The payment provider slows to 4 seconds. Checkout calls it inside a database transaction, so every instance's pool of 20 connections is soon exhausted, while the database itself sits idle.",
+      "options": ["38.3a", "38.2a", "38.1a", "38.5a"],
+      "answer": "38.3a",
+      "why": "Connections needed are rate times hold time. Holding a connection (and a row lock) across a slow external call multiplies the hold time; doing the call outside the transaction brings it back to milliseconds.",
+      "trap": { "option": "38.2a", "text": "Adding shards adds capacity the pool can't use. The connections are held, not busy." }
+    },
+    {
+      "situation": "Search is fed by a job that selects rows WHERE updated_at > last_run. A hand-written UPDATE that doesn't touch updated_at leaves 900 courses in the wrong category, and deleted courses never disappear from search.",
+      "options": ["38.4a", "38.1b", "38.2b", "38.5a"],
+      "answer": "38.4a",
+      "why": "Tables don't remember what changed. Change data capture reads the database's own log, which sees every insert, update and delete, at the cost of operating replication slots that hold WAL while a consumer is stopped.",
+      "trap": { "option": "38.1b", "text": "There's only one writer here. The problem is how changes are read out of the database." }
+    },
+    {
+      "situation": "60,000 meters report every minute into one Postgres table. Nine months in, inserts take 15 to 40 ms because the primary-key index is 900 GB and no longer fits in memory.",
+      "options": ["38.5a", "38.2a", "38.3a", "38.4a"],
+      "answer": "38.5a",
+      "why": "Time-series data wants partitioning by time, so recent chunks stay small and in memory, columnar storage for older data, rollups for dashboards, and retention by tier.",
+      "trap": { "option": "38.2a", "text": "Spreading the table over more nodes doesn't change how each index grows. Organising by time does." }
+    }
+  ]
+}

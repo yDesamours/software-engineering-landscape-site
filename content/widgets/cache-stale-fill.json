@@ -1,0 +1,61 @@
+{
+  "lanes": { "reader": "reader", "writerA": "writer A", "writerB": "writer B", "writer": "writer", "db": "database", "cache": "cache" },
+  "state": { "db": "database: customer 42", "cache": "cache: customer:42" },
+  "scenarios": [
+    {
+      "tab": "Bug one: the stale fill",
+      "lanes": ["reader", "writer", "db", "cache"],
+      "steps": [
+        { "t": "The plan was Free", "x": "Customer 42 is on the Free plan. The cache is empty for this key, so the next reader will miss.",
+          "state": { "db": "Free", "cache": "(empty)" } },
+        { "t": "A reader misses", "x": "Cache-aside: the reader asks the cache first and gets nothing.",
+          "msg": { "from": "reader", "to": "cache", "label": "GET customer:42 → miss" }, "state": { "db": "Free", "cache": "(empty)" } },
+        { "t": "It reads the old row", "x": "The reader loads the row from the database. At this moment, Free is correct.",
+          "msg": { "from": "reader", "to": "db", "label": "SELECT → Free" }, "state": { "db": "Free", "cache": "(empty)" } },
+        { "t": "The reader is paused", "x": "A GC pause, a slow network hop, a noisy neighbour. The reader holds Free and hasn't written it to the cache yet.",
+          "msg": { "from": "reader", "to": "reader", "label": "paused (GC, slow hop)" }, "state": { "db": "Free", "cache": "(empty)" } },
+        { "t": "The customer upgrades", "x": "A writer commits the upgrade to Pro, following the rule: write the store first.",
+          "msg": { "from": "writer", "to": "db", "label": "UPDATE → Pro, commit" }, "state": { "db": "Pro", "cache": "(empty)" } },
+        { "t": "…then deletes the key", "x": "The delete removes nothing, because the entry doesn't exist yet.",
+          "msg": { "from": "writer", "to": "cache", "label": "DEL customer:42 (nothing there)" }, "state": { "db": "Pro", "cache": "(empty)" } },
+        { "t": "The reader wakes up and fills", "x": "It installs the value it read before the write, with a fresh five-minute TTL. Nothing will delete it again.",
+          "msg": { "from": "reader", "to": "cache", "label": "SET Free (TTL 5m)", "kind": "bad" }, "state": { "db": "Pro", "cache": "Free: stale for 5 min" },
+          "verdict": ["bad", "A stale value that outlives the write: rare, load-dependent, and invisible in every log."] }
+      ]
+    },
+    {
+      "tab": "Bug two: set on write",
+      "lanes": ["writerA", "writerB", "db", "cache"],
+      "steps": [
+        { "t": "Setting instead of deleting", "x": "To avoid the miss after every write, writers now put the new value straight into the cache.",
+          "state": { "db": "v0", "cache": "v0" } },
+        { "t": "Writer A commits v1", "x": "Two agents edit the same customer within a second.",
+          "msg": { "from": "writerA", "to": "db", "label": "UPDATE → v1" }, "state": { "db": "v1", "cache": "v0" } },
+        { "t": "Writer B commits v2", "x": "B's write reaches the database second, so v2 is the truth.",
+          "msg": { "from": "writerB", "to": "db", "label": "UPDATE → v2" }, "state": { "db": "v2", "cache": "v0" } },
+        { "t": "B sets the cache first", "x": "B was faster to reach the cache.",
+          "msg": { "from": "writerB", "to": "cache", "label": "SET v2" }, "state": { "db": "v2", "cache": "v2" } },
+        { "t": "A's set arrives last", "x": "A's cache write was slower, so it lands after B's and overwrites it.",
+          "msg": { "from": "writerA", "to": "cache", "label": "SET v1", "kind": "bad" }, "state": { "db": "v2", "cache": "v1: wrong until the TTL" },
+          "verdict": ["bad", "The database and the cache disagree, and nothing corrects it until the TTL. Delete is order-insensitive; set is not."] }
+      ]
+    },
+    {
+      "tab": "Fix: versioned entries",
+      "lanes": ["reader", "writer", "db", "cache"],
+      "steps": [
+        { "t": "Entries carry a version", "x": "The cache stores {version, value}, using a version you usually already have: updated_at, or the optimistic-locking column.",
+          "state": { "db": "Free (v7)", "cache": "(empty)" } },
+        { "t": "Same race: the reader misses and reads v7", "x": "Nothing changes on the read path, except that the version comes back with the row.",
+          "msg": { "from": "reader", "to": "db", "label": "SELECT → Free, v7" }, "state": { "db": "Free (v7)", "cache": "(empty)" } },
+        { "t": "The writer commits v8", "x": "While the reader is paused, the upgrade commits.",
+          "msg": { "from": "writer", "to": "db", "label": "UPDATE → Pro, v8" }, "state": { "db": "Pro (v8)", "cache": "(empty)" } },
+        { "t": "The writer sets v8", "x": "With versions, set-on-write is safe: a conditional write keeps whichever version is newer.",
+          "msg": { "from": "writer", "to": "cache", "label": "SET Pro if newer than cached" }, "state": { "db": "Pro (v8)", "cache": "Pro (v8)" } },
+        { "t": "The late fill is refused", "x": "The reader's write carries v7, which is older than v8, so the cache keeps v8.",
+          "msg": { "from": "reader", "to": "cache", "label": "SET Free v7 → refused (v8 is newer)", "kind": "good" }, "state": { "db": "Pro (v8)", "cache": "Pro (v8): correct" },
+          "verdict": ["good", "Last-writer-wins becomes monotonic: this fixes both the stale fill and the out-of-order set."] }
+      ]
+    }
+  ]
+}

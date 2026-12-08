@@ -1,0 +1,68 @@
+{
+  "lanes": { "txa": "dispatcher's write", "txb": "another write", "api": "sync API", "phone": "technician's phone" },
+  "state": { "visible": "committed versions", "cursor": "phone's cursor", "phone": "phone has", "server": "server row", "done": "mutations processed" },
+  "scenarios": [
+    {
+      "tab": "A sequence cursor that skips",
+      "lanes": ["txa", "txb", "api", "phone"],
+      "steps": [
+        { "t": "A reassignment starts and gets version 101", "x": "The dispatcher's transaction takes the next number from a database sequence, then does slow work before it commits.",
+          "msg": { "from": "txa", "to": "api", "label": "version 101 (not committed)" }, "state": { "visible": "100", "cursor": "100", "phone": "up to 100" } },
+        { "t": "Another write gets 102 and commits first", "x": "A sequence hands out numbers in the order transactions start. They commit in any order.",
+          "msg": { "from": "txb", "to": "api", "label": "version 102 COMMIT" }, "state": { "visible": "100, 102", "cursor": "100", "phone": "up to 100" } },
+        { "t": "The phone pulls and moves its cursor to 102", "x": "It asks for version > 100 and sees only 102, because 101 isn't visible yet.",
+          "msg": { "from": "api", "to": "phone", "label": "rows: 102 · cursor = 102" }, "state": { "visible": "100, 102", "cursor": "102", "phone": "100, 102" } },
+        { "t": "The reassignment commits", "x": "Version 101 becomes visible now, behind a cursor that has already passed it.",
+          "msg": { "from": "txa", "to": "api", "label": "version 101 COMMIT" }, "state": { "visible": "100, 101, 102", "cursor": "102", "phone": "100, 102" } },
+        { "t": "Every later pull misses it", "x": "version > 102 never returns 101. No error, no log: the task stays on the wrong person's phone.",
+          "msg": { "from": "api", "to": "phone", "label": "rows: none newer than 102", "kind": "bad" }, "state": { "visible": "100, 101, 102", "cursor": "102", "phone": "missing 101: wrong" },
+          "verdict": ["bad", "Timestamps and sequences are assigned in start order but become visible in commit order. A cursor built on them can step over a change for good."] }
+      ]
+    },
+    {
+      "tab": "A per-tenant counter that holds",
+      "lanes": ["txa", "txb", "api", "phone"],
+      "steps": [
+        { "t": "The reassignment takes the tenant's counter", "x": "UPDATE … RETURNING on the tenant's counter row gives version 101 and locks that row until the transaction ends.",
+          "msg": { "from": "txa", "to": "api", "label": "counter → 101 (row locked)" }, "state": { "visible": "100", "cursor": "100", "phone": "up to 100" } },
+        { "t": "The other write waits", "x": "It needs the same counter row, so it can't get a version until the first transaction finishes.",
+          "msg": { "from": "txb", "to": "api", "label": "waits for the counter lock" }, "state": { "visible": "100", "cursor": "100", "phone": "up to 100" } },
+        { "t": "101 commits, then 102 does", "x": "Versions within one tenant now become visible in order.",
+          "msg": { "from": "txa", "to": "api", "label": "101 COMMIT · then 102" }, "state": { "visible": "100, 101, 102", "cursor": "100", "phone": "up to 100" } },
+        { "t": "The pull can't skip anything", "x": "Whatever the phone sees, every lower version is already visible. Writes in one tenant are serialized, so keep those transactions short.",
+          "msg": { "from": "api", "to": "phone", "label": "rows: 101, 102 · cursor = 102", "kind": "good" }, "state": { "visible": "100, 101, 102", "cursor": "102", "phone": "100, 101, 102: correct" },
+          "verdict": ["good", "The cursor is only safe if versions become visible in order. A counter row per tenant buys that order with serialized writes in each tenant."] }
+      ]
+    },
+    {
+      "tab": "A retried create, applied once",
+      "lanes": ["phone", "api"],
+      "steps": [
+        { "t": "A task created offline", "x": "\"Found a worn cable.\" The phone gives the task its own id and the action a mutationId, both UUIDs made on the device.",
+          "msg": { "from": "phone", "to": "phone", "label": "id + mutationId created" }, "state": { "server": "no task", "done": "none" } },
+        { "t": "The push reaches the server", "x": "The server creates the task and records the mutationId with its result.",
+          "msg": { "from": "phone", "to": "api", "label": "mutationId 6f1c…: create" }, "state": { "server": "1 task", "done": "6f1c…" } },
+        { "t": "The response is lost in the lift shaft", "x": "The phone can't tell whether the create happened.",
+          "msg": { "from": "api", "to": "phone", "label": "201 Created (lost)", "kind": "bad" }, "state": { "server": "1 task", "done": "6f1c…" } },
+        { "t": "The phone retries with the same mutationId", "x": "The server finds 6f1c… already processed and returns the stored result instead of creating another work order.",
+          "msg": { "from": "api", "to": "phone", "label": "stored result: same task", "kind": "good" }, "state": { "server": "1 task: correct", "done": "6f1c…" },
+          "verdict": ["good", "An id and a mutationId made on the device turn a lost response into a harmless retry. Without them, each retry is another duplicate."] }
+      ]
+    },
+    {
+      "tab": "Offline notes, merged per field",
+      "lanes": ["phone", "api"],
+      "steps": [
+        { "t": "The phone edits notes, offline since 8 a.m.", "x": "Its copy of the task is at version 1840.",
+          "msg": { "from": "phone", "to": "phone", "label": "notes = \"Replaced the seal\"" }, "state": { "server": "status in_progress (changed 1901), notes \"\" (changed 1800)" } },
+        { "t": "At 2 p.m. it pushes only what changed", "x": "Not the whole task: just the edited fields, with the version it started from.",
+          "msg": { "from": "phone", "to": "api", "label": "base 1840: status done, notes …" }, "state": { "server": "status in_progress (changed 1901), notes \"\" (changed 1800)" } },
+        { "t": "The server compares each field", "x": "status changed at 1901, after 1840: the dispatcher's value stays and the field is reported as a conflict. notes last changed at 1800: applied.",
+          "msg": { "from": "api", "to": "api", "label": "status: conflict · notes: applied" }, "state": { "server": "status in_progress, notes \"Replaced the seal\"" } },
+        { "t": "Both edits survive", "x": "The technician's notes are kept, and the dispatcher's status isn't silently overwritten by a morning copy.",
+          "msg": { "from": "api", "to": "phone", "label": "notes saved · status conflict", "kind": "good" }, "state": { "server": "both edits kept: correct" },
+          "verdict": ["good", "The server orders changes, not device clocks. Pushing only changed fields with a base version lets it merge per field."] }
+      ]
+    }
+  ]
+}

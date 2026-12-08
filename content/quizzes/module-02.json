@@ -1,0 +1,80 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "A \"small\" payroll change touches a Contractor.Deactivate() called from four places and a shared query builder that reporting also uses. Nobody knows who owns which behaviour.",
+      "options": [
+        "2.1",
+        "2.2",
+        "2.3",
+        "2.4"
+      ],
+      "answer": "2.1",
+      "why": "The problem is boundaries, not deployment. A modular monolith with enforced module boundaries usually comes before splitting into services, and services only help where boundaries are already clear.",
+      "trap": {
+        "option": "2.3",
+        "text": "Bounded contexts help draw the lines, but the question here is whether and where to split the code."
+      }
+    },
+    {
+      "situation": "A booking endpoint holds the rules, the database calls, the email and the analytics. An admin panel and an import script each copy the same logic, and the three copies drift apart.",
+      "options": [
+        "2.2",
+        "2.1",
+        "2.3",
+        "3.1"
+      ],
+      "answer": "2.2",
+      "why": "Layers separate the use case (book a member into a class) from HTTP and from storage, so every entry point calls the same application service.",
+      "trap": {
+        "option": "3.1",
+        "text": "Folder structure won't stop copying; a layer that every entry point calls will."
+      }
+    },
+    {
+      "situation": "Order.java has 84 fields, most of them null depending on whether checkout, the warehouse or finance loaded it, and every change risks the other teams' flows.",
+      "options": [
+        "2.3",
+        "2.2",
+        "2.4",
+        "2.1"
+      ],
+      "answer": "2.3",
+      "why": "One word, \"order\", means different things to different parts of the business. Bounded contexts give each its own model, with aggregates guarding their own rules.",
+      "trap": {
+        "option": "2.4",
+        "text": "Separating reads from writes won't untangle three meanings of one class."
+      }
+    },
+    {
+      "situation": "The expense list joins six tables in 900 ms on every load, reads outnumber writes 400 to 1, and auditors ask who changed an amount and why.",
+      "options": [
+        "2.4",
+        "2.3",
+        "2.2",
+        "2.5"
+      ],
+      "answer": "2.4",
+      "why": "CQRS gives reads their own model shaped for the screen; event sourcing keeps every change as an event, so history and intent are part of the data.",
+      "trap": {
+        "option": "2.3",
+        "text": "DDD shapes the write model. The read path and the audit trail are CQRS and event sourcing."
+      }
+    },
+    {
+      "situation": "A new engineer parallelizes webhook delivery, which looked like an obvious oversight. Customers start getting invoice.updated before invoice.created.",
+      "options": [
+        "2.5",
+        "2.1",
+        "2.2",
+        "2.4"
+      ],
+      "answer": "2.5",
+      "why": "The single-threaded worker was a deliberate trade-off for ordering, recorded nowhere. An architecture decision record keeps the context, options and consequences next to the code.",
+      "trap": {
+        "option": "2.4",
+        "text": "Events are involved, but what was lost is why the decision was made."
+      }
+    }
+  ]
+}

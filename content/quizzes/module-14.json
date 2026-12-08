@@ -1,0 +1,80 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Signup sends its confirmation email over SMTP inside the request. When the mail provider has an incident, signups return 500s, and a retried job sends one customer five copies of an invoice.",
+      "options": [
+        "14.1",
+        "14.5",
+        "14.2",
+        "10.2a"
+      ],
+      "answer": "14.1",
+      "why": "Email goes through a queue with idempotency keys, to a provider whose webhooks report bounces and complaints, from a domain with SPF, DKIM and DMARC set up. A 250 OK only means the next server accepted it.",
+      "trap": {
+        "option": "10.2a",
+        "text": "Retries are part of it, but the design covers email specifically: idempotent sends, delivery events and domain authentication."
+      }
+    },
+    {
+      "situation": "Notifications are pushed down the open WebSocket and kept only in the browser. A user reloads the page and \"Priya mentioned you\" is gone for good.",
+      "options": [
+        "14.2",
+        "14.3",
+        "14.5",
+        "9.1b"
+      ],
+      "answer": "14.2",
+      "why": "An in-app inbox is a stored record per recipient (read state, grouping, a badge count the server owns); the live connection only signals that something new arrived.",
+      "trap": {
+        "option": "9.1b",
+        "text": "Resuming a connection wouldn't help: the notification was never stored."
+      }
+    },
+    {
+      "situation": "The push dashboard says 12,400 sent and 12,400 delivered, but on-call engineers say they weren't paged. \"Delivered\" means Apple's servers returned 200.",
+      "options": [
+        "14.3",
+        "14.1",
+        "14.4",
+        "14.5"
+      ],
+      "answer": "14.3",
+      "why": "Push delivery runs through APNs and FCM to a device that may be asleep, offline or holding an expired token. Priority, collapse keys, token cleanup and confirmation from the app tell you what actually reached a person.",
+      "trap": {
+        "option": "14.1",
+        "text": "Same lesson as SMTP's 250, but the mechanics (tokens, priorities, device state) are push's own."
+      }
+    },
+    {
+      "situation": "SMS reminders cut no-shows by a third. Then US carriers start filtering the traffic, a bot farm sends verification codes to premium-rate numbers, and patients' \"CANCEL\" replies go unread.",
+      "options": [
+        "14.4",
+        "14.3",
+        "14.5",
+        "18.2b"
+      ],
+      "answer": "14.4",
+      "why": "SMS needs carrier registration (such as 10DLC), protection against SMS pumping (rate limits and country allowlists on verification), a handled inbound queue, and opt-out handling across the product.",
+      "trap": {
+        "option": "18.2b",
+        "text": "Rate limiting helps against the bot farm, but registration and inbound handling are SMS-specific."
+      }
+    },
+    {
+      "situation": "At 11:07 p.m. one comment buzzes a user's phone, posts to Slack, sends an email and bumps the web badge: four channels, each deciding on its own.",
+      "options": [
+        "14.5",
+        "14.2",
+        "14.3",
+        "14.4"
+      ],
+      "answer": "14.5",
+      "why": "Orchestration puts one place in charge: one decision per event and recipient, with preferences, quiet hours, channel fallback and digests applied before any channel sends.",
+      "trap": {
+        "option": "14.2",
+        "text": "The inbox is one channel. The problem is that nothing coordinates them."
+      }
+    }
+  ]
+}

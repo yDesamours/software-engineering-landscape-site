@@ -1,0 +1,95 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "A candidate's Article 15 request is filed as an ordinary ticket and reaches engineering eight days later, where an engineer starts grepping for their email address.",
+      "options": [
+        "34.1a",
+        "24.4",
+        "34.2a",
+        "26.2a"
+      ],
+      "answer": "34.1a",
+      "why": "Privacy rights are engineering work: a data map of where personal data lives and why, request intake with deadlines, and access and deletion that reach every store, processor and backup policy.",
+      "trap": {
+        "option": "24.4",
+        "text": "24.4 is retention and erasure mechanics; answering a data subject request starts with knowing where the data is."
+      }
+    },
+    {
+      "situation": "A German manufacturer asks where its survey data is stored, and whether anyone outside the EU (staff, vendors, governments) can reach it.",
+      "options": [
+        "34.1b",
+        "24.2b",
+        "34.1a",
+        "26.3a"
+      ],
+      "answer": "34.1b",
+      "why": "Residency is where data is stored and processed; transfers are who can reach it from where. Both depend on regions, sub-processors, support access and transfer mechanisms, which have to be designed, not declared.",
+      "trap": {
+        "option": "24.2b",
+        "text": "Multi-region for failover is a different project from residency."
+      }
+    },
+    {
+      "situation": "A cookie banner was installed a year ago, but the ad and analytics tags fire before anyone clicks, and \"reject\" doesn't stop server-side events.",
+      "options": [
+        "34.2a",
+        "34.2b",
+        "16.4",
+        "34.1a"
+      ],
+      "answer": "34.2a",
+      "why": "Consent is data: recorded per person and purpose, enforced wherever data is collected or used (tag loading, server-side events, exports), and honouring browser signals.",
+      "trap": {
+        "option": "16.4",
+        "text": "The analytics pipeline is where consent must be enforced, but the consent model is 34.2a."
+      }
+    },
+    {
+      "situation": "A customer disputes the arbitration clause: which version of the Terms did they accept, and how? Nobody can say. Later, a policy update quietly allows training AI on boards.",
+      "options": [
+        "34.2b",
+        "34.2a",
+        "34.1a",
+        "26.2b"
+      ],
+      "answer": "34.2b",
+      "why": "Legal documents are versioned artifacts: acceptance records per user and version, material changes that require notice or new acceptance, and contract terms that change system behaviour stored as data.",
+      "trap": {
+        "option": "34.2a",
+        "text": "Consent covers processing choices; this is which terms someone agreed to."
+      }
+    },
+    {
+      "situation": "A university's accessibility test lasts twenty minutes: Tab skips a div that acts as a button, focus is invisible, and when the Edit task modal opens, focus stays on the board behind it.",
+      "options": [
+        "34.3a",
+        "34.3b",
+        "22.4",
+        "25.2b"
+      ],
+      "answer": "34.3a",
+      "why": "Accessibility by construction: semantic HTML for controls, visible focus, keyboard support for everything, and focus managed deliberately in dialogs and dynamic content, against WCAG.",
+      "trap": {
+        "option": "34.3b",
+        "text": "ARIA and screen readers come after the basics; these are keyboard and semantics failures."
+      }
+    },
+    {
+      "situation": "After a sprint of \"adding ARIA\" until the audit tool went green, a screen reader announces \"button, button, button\" and one button as \"btn-assign-3\".",
+      "options": [
+        "34.3b",
+        "34.3a",
+        "21.3b",
+        "26.2a"
+      ],
+      "answer": "34.3b",
+      "why": "Automated checks find a fraction of problems. Accessible names, roles and live regions must be right, ARIA used only where HTML can't do it, and testing done with real screen readers and keyboard users.",
+      "trap": {
+        "option": "34.3a",
+        "text": "The semantic basics are 34.3a; this is ARIA misused and testing that stopped at the tool."
+      }
+    }
+  ]
+}

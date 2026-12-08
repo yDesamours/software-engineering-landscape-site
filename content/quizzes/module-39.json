@@ -1,0 +1,230 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Trial-abuse rules went from 6 to 140 in nine months. Each lasts about a week before attackers adapt, one person understands how they interact, and the catch rate keeps falling.",
+      "options": [
+        "39.1a",
+        "39.2b",
+        "18.1",
+        "39.7a"
+      ],
+      "answer": "39.1a",
+      "why": "When rules multiply and each threshold fix causes another complaint, the decision may be a prediction problem: fit a model from labelled past cases, check it against a simple baseline, and watch for leakage.",
+      "trap": {
+        "option": "18.1",
+        "text": "Rate limits were among the first rules; they don't answer whether a learned model should replace the rule set."
+      }
+    },
+    {
+      "situation": "A delivery-time model trained in a notebook loads only in Python, the checkout service is TypeScript, and after a rewrite its lunchtime estimates run six minutes long because the live features are computed differently.",
+      "options": [
+        "39.2a",
+        "39.2b",
+        "30.4a",
+        "22.2"
+      ],
+      "answer": "39.2a",
+      "why": "What you deploy is a bundle: weights, the exact feature definitions they expect, the training data and a version on every prediction, served in a format the app can run and rolled out in shadow and canary.",
+      "trap": {
+        "option": "39.2b",
+        "text": "Drift happens after launch; here the model never matched its training-time features."
+      }
+    },
+    {
+      "situation": "A loan model's predicted defaults were 4.1%; the January loans actually defaulted at 7.8%. Meanwhile a feed category was split, restaurants went from 4% to 22% of applicants, and approvals differ sharply by neighbourhood.",
+      "options": [
+        "39.2b",
+        "39.2a",
+        "39.7a",
+        "19.2c"
+      ],
+      "answer": "39.2b",
+      "why": "After launch, monitor inputs and the prediction distribution because outcomes arrive late, retrain through a pipeline with checks before promotion, and test whether decisions or errors differ between groups.",
+      "trap": {
+        "option": "39.7a",
+        "text": "Evals measure LLM features; this is a classical model drifting and being audited for bias."
+      }
+    },
+    {
+      "situation": "Model output goes through JSON.parse inside a try that logs and moves on. A regex strips code fences, and job types come back as \"Water heater\", \"water_heater\" and \"WH repair\".",
+      "options": [
+        "39.3a",
+        "39.3b",
+        "39.5a",
+        "7.3a"
+      ],
+      "answer": "39.3a",
+      "why": "Treat the prompt as a specification: structured output against a schema, closed lists for categories, null as a valid answer when the message doesn't say, and validation in code.",
+      "trap": {
+        "option": "39.5a",
+        "text": "Tool calling lets the model act; this is getting reliable data back from one call."
+      }
+    },
+    {
+      "situation": "Draft reply takes 20 seconds, nine of them before the first word. Every call sends the whole 180,000-token help centre, and each draft costs over 50 cents.",
+      "options": [
+        "39.3b",
+        "39.4a",
+        "22.4",
+        "39.3a"
+      ],
+      "answer": "39.3b",
+      "why": "Tokens drive latency and cost: stream output, choose what goes into the context window, cache repeated prompt prefixes, and decide deliberately where the model runs.",
+      "trap": {
+        "option": "39.4a",
+        "text": "Retrieval is one way to shrink the context, but this article is about the cost and time of each call."
+      }
+    },
+    {
+      "situation": "An HR assistant splits a leave table across chunks, invents a pet policy no document mentions, and quotes the 2025 stipend from the old handbook. Nobody can tell whether search or the model failed.",
+      "options": [
+        "39.4a",
+        "39.4b",
+        "12.3a",
+        "39.7a"
+      ],
+      "answer": "39.4a",
+      "why": "The core of RAG: chunk along the document's structure, keep metadata like version and validity, let the model say it doesn't know, cite sources, and evaluate retrieval separately from generation.",
+      "trap": {
+        "option": "39.4b",
+        "text": "39.4b handles scale, exact terms and permissions; these failures are in the basics."
+      }
+    },
+    {
+      "situation": "A workspace assistant misses the runbook that names error AADSTS50011, finds the right chunk only at rank 30 of 50, and quotes a phone number changed five hours earlier.",
+      "options": [
+        "39.4b",
+        "39.4a",
+        "12.1a",
+        "13.2a"
+      ],
+      "answer": "39.4b",
+      "why": "Retrieval at scale: hybrid keyword plus vector search for exact terms, a re-ranker over the candidates, vector indexes that work with filters, incremental freshness, and permissions enforced at query time.",
+      "trap": {
+        "option": "12.1a",
+        "text": "Keyword search is half of the fix; combining it with vectors and re-ranking is 39.4b."
+      }
+    },
+    {
+      "situation": "38 tools were generated from the OpenAPI spec. get_orders, list_orders and search_orders all say \"Returns orders\", and the model refunds an order ID it never looked up.",
+      "options": [
+        "39.5a",
+        "39.5b",
+        "39.6a",
+        "8.1b"
+      ],
+      "answer": "39.5a",
+      "why": "Design tools for a model: few, distinct, well-described tools shaped around tasks, IDs that come from earlier results, and every action checked in your code, with confirmation for consequential ones.",
+      "trap": {
+        "option": "39.6a",
+        "text": "Autonomy is about who decides the next step; the tools themselves are badly designed here."
+      }
+    },
+    {
+      "situation": "A remote MCP server works across assistants, until an anonymous feature request on a public portal contains instructions that a customer's assistant follows using the customer's own permissions.",
+      "options": [
+        "39.5b",
+        "39.5a",
+        "20.4",
+        "4.1b"
+      ],
+      "answer": "39.5b",
+      "why": "One MCP server serves every assistant, but connected tools mix trusted and untrusted content: scope tokens narrowly, mark untrusted text, and require confirmation for actions that write or send data.",
+      "trap": {
+        "option": "4.1b",
+        "text": "OAuth sign-in was already in place; prompt injection through tool results is the MCP-specific risk."
+      }
+    },
+    {
+      "situation": "\"What was revenue last week?\" takes nine agent steps and 40 seconds. Hard investigations hit the 40-step limit after repeating the same query twelve times, at $4 each.",
+      "options": [
+        "39.6a",
+        "39.6b",
+        "39.3b",
+        "39.5a"
+      ],
+      "answer": "39.6a",
+      "why": "Choose how much the model decides: workflows for predictable paths, agents only where the next step can't be known, with plans, budgets and compacted context.",
+      "trap": {
+        "option": "39.6b",
+        "text": "Durability matters for long-running agents; this one should not be an open loop at all."
+      }
+    },
+    {
+      "situation": "A deploy restarts 40 supplier onboardings from scratch and suppliers get the same email twice. Runs waiting days for approval hold worker slots, and a Wednesday prompt change alters Monday's runs.",
+      "options": [
+        "39.6b",
+        "39.6a",
+        "37.4b",
+        "10.3a"
+      ],
+      "answer": "39.6b",
+      "why": "Agents that last need durable execution: persisted state per step, idempotent side effects, waiting that holds no process, versions pinned per run, human checkpoints and deliberate memory.",
+      "trap": {
+        "option": "37.4b",
+        "text": "37.4b covers workflow engines for any business process; 39.6b applies durable execution to agents, with checkpoints and memory."
+      }
+    },
+    {
+      "situation": "A new model version looked better on five favourite meetings and shipped. A week later, action items were missing owners. A later 86% vs 82% \"win\" vanished on rerun.",
+      "options": [
+        "39.7a",
+        "39.2b",
+        "30.1a",
+        "21.3b"
+      ],
+      "answer": "39.7a",
+      "why": "Evaluate LLM features like a test suite for non-deterministic output: representative datasets, checked judges, enough samples to tell real differences from noise, and production signals beyond voluntary feedback.",
+      "trap": {
+        "option": "39.2b",
+        "text": "Classical-model monitoring is 39.2b; this is evaluating prompt and model changes."
+      }
+    },
+    {
+      "situation": "A provider retired the hosted assistants product that held all your conversation threads and documents, and the replacement for the extraction model splits clauses differently.",
+      "options": [
+        "39.8a",
+        "39.7a",
+        "26.3a",
+        "33.2a"
+      ],
+      "answer": "39.8a",
+      "why": "Building on providers means keeping state you own outside their hosted storage, measuring replacements with evals before retirement dates, and planning for outages with fallbacks.",
+      "trap": {
+        "option": "33.2a",
+        "text": "That's deprecation from the provider's side; you need to depend on providers safely."
+      }
+    },
+    {
+      "situation": "A support assistant promised a 75% discount it can't apply, invented a 60-day return window, and sent customers to a phishing link planted in a product review.",
+      "options": [
+        "39.7b",
+        "39.7a",
+        "39.5b",
+        "39.4b"
+      ],
+      "answer": "39.7b",
+      "why": "Guardrails are checks outside the model: redact and scope inputs, mark untrusted content, and check outputs deterministically (amounts must come from sources, links from an allowlist), so a fooled model can't do harm.",
+      "trap": {
+        "option": "39.5b",
+        "text": "The lethal trifecta covers tools and data exfiltration; here the damage was done in text."
+      }
+    },
+    {
+      "situation": "The AI bill went from $18,000 to $41,000 and nobody can say why. A bad answer can't be investigated, and a semantic cache served one company's leave policy to another.",
+      "options": [
+        "39.7c",
+        "39.3b",
+        "39.7a",
+        "13.2a"
+      ],
+      "answer": "39.7c",
+      "why": "Trace every AI request with versions, tokens and cost per feature and tenant, cap spend per run and per tenant by reservation, and key caches by tenant, permissions, prompt version and content.",
+      "trap": {
+        "option": "39.3b",
+        "text": "39.3b explains the cost of one call; attributing and capping spend across features and customers is 39.7c."
+      }
+    }
+  ]
+}

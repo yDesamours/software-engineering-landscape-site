@@ -1,0 +1,110 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "SonarQube reports 2,340 issues and 212 days of technical debt. Leadership wants one number to track, and teams start fixing whatever moves it.",
+      "options": [
+        "31.1",
+        "31.3a",
+        "31.2a",
+        "21.4"
+      ],
+      "answer": "31.1",
+      "why": "Quality metrics point at places worth looking (complexity, churn, hotspots where both are high), and stop helping once they become targets.",
+      "trap": {
+        "option": "31.3a",
+        "text": "Debt is about interest paid; the question here is what the numbers can and can't tell you."
+      }
+    },
+    {
+      "situation": "A handler writes to the audit log without await inside a try block, so failures are lost silently. The linter that could have caught it has 4,000 ignored warnings.",
+      "options": [
+        "31.2a",
+        "31.2b",
+        "31.1",
+        "29.2b"
+      ],
+      "answer": "31.2a",
+      "why": "Static analysis works when people trust it: a small set of rules that catch real bugs (such as floating promises), enforced as errors, with new findings blocking and old ones burned down.",
+      "trap": {
+        "option": "29.2b",
+        "text": "Required checks matter, but first the analyser has to report things worth acting on."
+      }
+    },
+    {
+      "situation": "Dependabot shows 412 alerts. The few investigated were unreachable, so nobody reads them, and a real XML parser flaw in the résumé service sits in the pile.",
+      "options": [
+        "31.2b",
+        "31.2a",
+        "20.7",
+        "30.4a"
+      ],
+      "answer": "31.2b",
+      "why": "Prioritize by reachability and exposure: is the vulnerable code called, with attacker-controlled input, in a service that handles it? Then keep dependencies current so fixes are small.",
+      "trap": {
+        "option": "20.7",
+        "text": "Leaked secrets are another subject; this is triaging known vulnerabilities."
+      }
+    },
+    {
+      "situation": "A \"tech debt quarter\" starts a rewrite that never ships, and 20% of each sprint goes to rewriting an admin tool three people use twice a year.",
+      "options": [
+        "31.3a",
+        "31.3b",
+        "31.1",
+        "43.4a"
+      ],
+      "answer": "31.3a",
+      "why": "Debt matters when it charges interest: pay down what slows the changes you actually make (hotspots), tied to upcoming work, rather than what engineers dislike.",
+      "trap": {
+        "option": "31.3b",
+        "text": "Refactoring is how to pay; deciding what's worth paying is 31.3a."
+      }
+    },
+    {
+      "situation": "A refactor of quote() bundled with a new surcharge grows to 3,100 lines and breaks pricing. Afterwards, the team rule is \"don't touch quote.ts\".",
+      "options": [
+        "31.3b",
+        "31.3a",
+        "21.2a",
+        "29.2a"
+      ],
+      "answer": "31.3b",
+      "why": "Refactor safely: characterization tests that pin current behaviour, small steps that each keep it green, refactoring and features in separate changes, and parallel runs for risky paths.",
+      "trap": {
+        "option": "29.2a",
+        "text": "Review can't make a 3,100-line mixed change safe; the change should never have been one."
+      }
+    },
+    {
+      "situation": "The README says docker-compose up a year after the team moved to make dev, the wiki has four disagreeing pages, and dedupePings() has no comment while loops are narrated line by line.",
+      "options": [
+        "31.4a",
+        "31.4b",
+        "29.3a",
+        "32.1a"
+      ],
+      "answer": "31.4a",
+      "why": "Write down what the code can't say (why, constraints, how to run it), keep it next to the code and change it in the same pull requests, and test the setup instructions.",
+      "trap": {
+        "option": "29.3a",
+        "text": "29.3a is where each document lives; 31.4a is what's worth writing in it."
+      }
+    },
+    {
+      "situation": "A customer asks which third parties receive their invoice data. The only architecture diagram is from 2023, its source file was on a departed engineer's laptop, and the answer takes two weeks.",
+      "options": [
+        "31.4b",
+        "31.4a",
+        "34.1a",
+        "36.4"
+      ],
+      "answer": "31.4b",
+      "why": "Architecture documentation stays true when diagrams are text in the repository (C4 levels, diagrams as code), owned, reviewed with changes, and checked against what's actually running.",
+      "trap": {
+        "option": "34.1a",
+        "text": "A data map answers the privacy question; the missing piece here is a living architecture description."
+      }
+    }
+  ]
+}

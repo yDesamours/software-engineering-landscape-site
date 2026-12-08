@@ -1,0 +1,125 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Nine product teams change one GraphQL server. Last quarter it had 1,140 commits, most from teams that don't own it, and schema changes take six days, mostly waiting for review.",
+      "options": [
+        "40.1a",
+        "40.1b",
+        "8.2",
+        "29.1a"
+      ],
+      "answer": "40.1a",
+      "why": "Federation gives each team a subgraph that owns its types and fields. Composition builds one supergraph, and a router plans each query across subgraphs, so teams ship independently.",
+      "trap": {
+        "option": "8.2",
+        "text": "8.2 chose one GraphQL server for a smaller company; federation is what comes after."
+      }
+    },
+    {
+      "situation": "A field renamed by the book broke an old iOS version. A shared scalar change blocked every team's publish, and Booking.totalPrice started including taxes under the same name and type.",
+      "options": [
+        "40.1b",
+        "40.1a",
+        "33.1a",
+        "31.2a"
+      ],
+      "answer": "40.1b",
+      "why": "Governance by checks: a registry with usage data from real operations, composition and breaking-change checks on every publish, owners for shared types, and review for semantic changes no tool can see.",
+      "trap": {
+        "option": "33.1a",
+        "text": "Breaking-change rules apply, but in a federated graph they're enforced by registry checks."
+      }
+    },
+    {
+      "situation": "1,800 people watch one board. Each event runs every subscriber's selection set separately, and a contractor removed at 10:00 keeps receiving updates from a project he lost access to.",
+      "options": [
+        "40.2a",
+        "40.2b",
+        "9.1c",
+        "8.4"
+      ],
+      "answer": "40.2a",
+      "why": "Subscriptions run one execution per subscriber per event: group identical executions, put filter data in events, reauthorize on each event, and version payloads so order holds.",
+      "trap": {
+        "option": "9.1c",
+        "text": "The transport was already done properly; the cost is in the GraphQL executions."
+      }
+    },
+    {
+      "situation": "400,000 fans watch a cup final. An upstream bug sends updates 40 times a second, one client holds thousands of subscriptions, and a pod restart reconnects everyone at once.",
+      "options": [
+        "40.2b",
+        "40.2a",
+        "22.5b",
+        "10.2a"
+      ],
+      "answer": "40.2b",
+      "why": "A subscription's cost depends on a future event rate: admission limits per client, rate limits and coalescing for bursts, and reconnects spread out with jitter and resume.",
+      "trap": {
+        "option": "40.2a",
+        "text": "Grouping was in place; it helps with none of these three failures."
+      }
+    },
+    {
+      "situation": "A product page waits for its slowest field: reviews arrive in 400 ms at p50 and 2 s at p99, while the title and price are ready in 20 ms.",
+      "options": [
+        "40.3a",
+        "40.3b",
+        "8.3c",
+        "22.4"
+      ],
+      "answer": "40.3a",
+      "why": "@defer and @stream let fast fields go out first and slow fragments or list items follow as later payloads in one response, without splitting the query.",
+      "trap": {
+        "option": "40.3b",
+        "text": "40.3b is router overhead; here one slow field holds the whole response."
+      }
+    },
+    {
+      "situation": "After federating, the event page went from 90 ms to 310 ms at the median, and p99 hits six seconds for three minutes after each of the 30 daily supergraph publishes. Every subgraph looks healthy.",
+      "options": [
+        "40.3b",
+        "40.3a",
+        "8.3a",
+        "22.1a"
+      ],
+      "answer": "40.3b",
+      "why": "Time goes to query planning, sequential subgraph fetches and entity resolution: cache and warm query plans before switching, shape the schema to avoid waterfalls, and cache entities at the router.",
+      "trap": {
+        "option": "8.3a",
+        "text": "N+1 inside one server is 8.3a; this is the router's work between subgraphs."
+      }
+    },
+    {
+      "situation": "The router's graph-wide cost limit says normal, yet the search cluster is overloaded and the mortgage subgraph runs up its per-call bill. Both expensive fields are scalars scored near zero.",
+      "options": [
+        "40.4a",
+        "8.3b",
+        "18.1",
+        "40.4b"
+      ],
+      "answer": "40.4a",
+      "why": "Cost limits in a federated graph need weights declared by each subgraph's owners and budgets per subgraph as well as per operation.",
+      "trap": {
+        "option": "8.3b",
+        "text": "8.3b is the single-server cost limit this article extends."
+      }
+    },
+    {
+      "situation": "The router forwards all client headers, so anyone can set x-tenant-id. A billing subgraph got a public hostname, and an invoice was reachable through a field on Job.",
+      "options": [
+        "40.4b",
+        "8.4",
+        "40.4a",
+        "5.1"
+      ],
+      "answer": "40.4b",
+      "why": "Subgraphs must prove requests came from the router (mTLS or signed context), take identity only from the router's verified context, authorize at the field that owns the data, and send nothing internal back.",
+      "trap": {
+        "option": "8.4",
+        "text": "Authorization in one graph is 8.4; the router–subgraph boundary adds trust between services."
+      }
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "2,300 tests run in 70 seconds, all with mocked repositories. A column rename breaks cancellations in production, and every test that touched that method still passed.",
+      "options": [
+        "21.1a",
+        "21.2b",
+        "21.3a",
+        "21.4"
+      ],
+      "answer": "21.1a",
+      "why": "A suite's shape should follow where bugs actually live: enough tests that run real integrations (database, configuration, HTTP) to catch what mocks can't, and fast unit tests where the logic is.",
+      "trap": {
+        "option": "21.3a",
+        "text": "Database tests are one fix; the deeper problem is a suite shaped entirely around mocks."
+      }
+    },
+    {
+      "situation": "Orders renames deliveryAddress.postcode to postalCode. Its own tests pass, Fulfilment's tests use a fixture copied in February, and 1,900 prescriptions miss the courier.",
+      "options": [
+        "21.1b",
+        "21.3b",
+        "21.1a",
+        "33.1a"
+      ],
+      "answer": "21.1b",
+      "why": "A consumer-driven contract test checks the seam: the consumer records what it relies on, the provider verifies it in its own build, and a breaking change fails before it deploys.",
+      "trap": {
+        "option": "33.1a",
+        "text": "Versioning helps public APIs; between two internal teams, the contract test catches the break first."
+      }
+    },
+    {
+      "situation": "responseDue() is 140 lines, calls new Date() and the database directly, needs vi.mock and fake timers to test, and still puts deadlines on a public holiday.",
+      "options": [
+        "21.2a",
+        "21.2b",
+        "21.3c",
+        "21.4"
+      ],
+      "answer": "21.2a",
+      "why": "Writing the test first pushes the design toward small pure functions with time and calendars passed in, so each rule (holidays, weekends, closing time) gets its own clear example.",
+      "trap": {
+        "option": "21.2b",
+        "text": "Mocks are the symptom here; the design loop of test-first is what removes the need for them."
+      }
+    },
+    {
+      "situation": "Every renewal test begins with EXPECT() calls for the store, the gateway and the mailer with exact arguments. Any refactor breaks thirty tests that never caught a real bug.",
+      "options": [
+        "21.2b",
+        "21.2a",
+        "21.1a",
+        "21.5"
+      ],
+      "answer": "21.2b",
+      "why": "Tests coupled to call sequences test the implementation. Fakes and stubs for what you don't own, asserting on outcomes, and treating painful mocking as a sign the design needs a seam.",
+      "trap": {
+        "option": "21.5",
+        "text": "The tests aren't flaky; they fail on every refactor, by design."
+      }
+    },
+    {
+      "situation": "Tests run on H2 in Postgres mode. A partial unique index from a migration doesn't exist there, and a stock query without a lock oversells 212 units over a weekend.",
+      "options": [
+        "21.3a",
+        "21.1a",
+        "6.5a",
+        "21.3b"
+      ],
+      "answer": "21.3a",
+      "why": "Test against the real database engine (Testcontainers), with schema from the real migrations, and write tests for concurrency where it matters.",
+      "trap": {
+        "option": "6.5a",
+        "text": "The race is a locking problem, but the reason tests missed it is the fake database."
+      }
+    },
+    {
+      "situation": "A payout route was mounted before the auth middleware, and handler tests that call the controller directly pass. The 180 browser tests take 38 minutes and fail one run in five.",
+      "options": [
+        "21.3b",
+        "21.5",
+        "21.1b",
+        "20.6"
+      ],
+      "answer": "21.3b",
+      "why": "Test the API through the real HTTP stack (routing, middleware, auth) and keep browser tests for a few critical journeys, written to wait for state rather than time.",
+      "trap": {
+        "option": "21.5",
+        "text": "Flakiness is part of it, but the auth gap is about testing through the front door."
+      }
+    },
+    {
+      "situation": "Six hand-picked examples of discount allocation all divide evenly. In production, 0.8% of invoices are off by a cent, and a cursor decoder crashes on input nobody thought to try.",
+      "options": [
+        "21.3c",
+        "21.4",
+        "21.2a",
+        "7.3a"
+      ],
+      "answer": "21.3c",
+      "why": "Property-based tests state what must always be true (the parts sum to the total) and generate inputs to find counterexamples; fuzzing does the same for parsers.",
+      "trap": {
+        "option": "21.4",
+        "text": "Coverage was fine; the inputs chosen were the problem."
+      }
+    },
+    {
+      "situation": "Coverage is 86% and the gate is 80%. A refactor changes <= to < in the grace-period check, every test passes, and the fee test only asserts the result isn't null.",
+      "options": [
+        "21.4",
+        "21.3c",
+        "21.2a",
+        "21.1a"
+      ],
+      "answer": "21.4",
+      "why": "Coverage shows what ran, not what was checked. Mutation testing changes the code (such as <= to <) and reports which changes no test notices.",
+      "trap": {
+        "option": "21.3c",
+        "text": "More inputs wouldn't help a test with no meaningful assertion."
+      }
+    },
+    {
+      "situation": "29% of main's runs fail and pass on re-run. The team adds retries: 2, and six weeks later a real race double-picks 410 baskets, hidden by the retries.",
+      "options": [
+        "21.5",
+        "21.3b",
+        "21.1a",
+        "30.1a"
+      ],
+      "answer": "21.5",
+      "why": "Flaky tests need tracking, quarantine with owners and deadlines, and investigation, because a flake is sometimes a real race. Blanket retries hide both.",
+      "trap": {
+        "option": "30.1a",
+        "text": "CI design matters, but the decision to hide flakes with retries is 21.5's subject."
+      }
+    }
+  ]
+}

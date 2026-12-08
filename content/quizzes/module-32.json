@@ -1,0 +1,110 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "A call agrees to \"sunset the v1 API by June\" and participants leave with two meanings. A tech lead gets 63 messages a day, a third of which say only \"hey\".",
+      "options": [
+        "32.1a",
+        "32.2a",
+        "32.4b",
+        "29.3a"
+      ],
+      "answer": "32.1a",
+      "why": "Write by default and close the loop: decisions written down with what was decided and by whom, messages that carry the whole question, and proposals with a deadline and a decider.",
+      "trap": {
+        "option": "32.2a",
+        "text": "Meetings are the other half; here the written channel isn't doing its job."
+      }
+    },
+    {
+      "situation": "A weekly 60-minute sync with 14 invitees has had \"updates\" as its agenda for two years, and a decision meeting ends without the one person who knew the payment rate limit.",
+      "options": [
+        "32.2a",
+        "32.1a",
+        "28.2a",
+        "32.4b"
+      ],
+      "answer": "32.2a",
+      "why": "A meeting earns its time with a purpose, the right (few) people, preparation read beforehand, and a written outcome, and recurring meetings get an expiry date.",
+      "trap": {
+        "option": "28.2a",
+        "text": "28.2a covers Scrum's events; this is meetings in general."
+      }
+    },
+    {
+      "situation": "Only Oksana understands the duty calculation, a 1,400-line PR learns about a design problem in review round two, and a new hire spends days alone on starter tickets.",
+      "options": [
+        "32.2b",
+        "29.2a",
+        "32.3b",
+        "31.4a"
+      ],
+      "answer": "32.2b",
+      "why": "Pairing and mobbing pay off for knowledge transfer, risky or unfamiliar code and onboarding: feedback arrives while the code is written, not days later in review.",
+      "trap": {
+        "option": "29.2a",
+        "text": "Faster review helps, but here working together from the start is the better tool."
+      }
+    },
+    {
+      "situation": "A question posted in Bengaluru at 16:00 is answered from Toronto the next morning, the all-hands is always at night for the same site, and a gap in on-call goes unnoticed.",
+      "options": [
+        "32.3a",
+        "32.3b",
+        "32.1a",
+        "24.3a"
+      ],
+      "answer": "32.3a",
+      "why": "Design around the hours you share: ownership that doesn't cross the longest gap, self-contained handoffs, rotating meeting times, and on-call handovers checked for gaps.",
+      "trap": {
+        "option": "32.3b",
+        "text": "32.3b is remote versus office; this is distance in time."
+      }
+    },
+    {
+      "situation": "A remote engineer ships code in week one but has no one to ask months later, decisions are made over lunch in the office, and five of six promotions go to office regulars.",
+      "options": [
+        "32.3b",
+        "32.3a",
+        "32.1a",
+        "32.2b"
+      ],
+      "answer": "32.3b",
+      "why": "The office did things by accident: build relationships on purpose for remote people, make decisions where everyone can see them, and check that visibility isn't standing in for impact.",
+      "trap": {
+        "option": "32.3a",
+        "text": "Everyone shares the same hours here; the gap is between office and remote."
+      }
+    },
+    {
+      "situation": "Three weeks of argument about MongoDB versus Postgres, ninety comments on hook naming, and a rewrite in Go decided by the most senior voice.",
+      "options": [
+        "32.4a",
+        "32.4b",
+        "1.3",
+        "2.5"
+      ],
+      "answer": "32.4a",
+      "why": "Argue about the right thing: agree on criteria and evidence before options, size the effort to how reversible the decision is, timebox, and record dissent and what would change the decision.",
+      "trap": {
+        "option": "32.4b",
+        "text": "Escalation and decision rights come in when arguing well hasn't settled it."
+      }
+    },
+    {
+      "situation": "A guild discusses API versioning at four meetings and publishes a \"recommendation\" nobody must follow, and one team lead out of six blocks OpenTelemetry indefinitely.",
+      "options": [
+        "32.4b",
+        "32.4a",
+        "28.3a",
+        "32.2a"
+      ],
+      "answer": "32.4b",
+      "why": "Decide who decides: named owners for each kind of decision, consent rather than unanimity, escalation as a normal, documented path, and decisions written down.",
+      "trap": {
+        "option": "28.3a",
+        "text": "28.3a is roles inside one team; this is decisions across teams."
+      }
+    }
+  ]
+}

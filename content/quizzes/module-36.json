@@ -1,0 +1,54 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Recommendations isn't down, just stuck behind a lock. Product pages wait on it with no timeout, every pod fills to its in-flight cap in four seconds, and checkout, which never calls recommendations, fails for 23 minutes.",
+      "options": ["36.3a", "36.3b", "36.2a", "36.1a"],
+      "answer": "36.3a",
+      "why": "A slow dependency holds your resources; a dead one hands them back. Timeouts bound how long, one deadline bounds the whole request, and a bulkhead bounds how many slots one dependency can hold.",
+      "trap": { "option": "36.3b", "text": "A breaker helps later, but first every call needs a timeout and a cap. Without them, the pod is full before any breaker has evidence." }
+    },
+    {
+      "situation": "Pricing's database gets a bad plan. Callers time out at 400 ms, but pricing keeps executing the abandoned queries, and 800 new ones arrive every second. It only recovers when someone blocks traffic to it for 90 seconds.",
+      "options": ["36.3b", "36.3a", "36.4", "36.2b"],
+      "answer": "36.3b",
+      "why": "Timeouts protect the caller, not the dependency. A circuit breaker stops calling for a while so the dependency can drain its backlog, then probes with a few trial calls, with failures classified so a 404 storm doesn't trip it.",
+      "trap": { "option": "36.3a", "text": "The timeouts and bulkheads from 36.3a were already in place. What was missing was not calling at all." }
+    },
+    {
+      "situation": "The partner API's route group didn't strip client-sent identity headers. A partner's script sends another company's X-Account-Id, and leases trusts it.",
+      "options": ["36.2a", "36.1b", "36.2b", "36.1a"],
+      "answer": "36.2a",
+      "why": "The gateway's job is to verify the caller and then replace, not add to, identity headers, on every route by default, with services refusing traffic that didn't come through it.",
+      "trap": { "option": "36.1b", "text": "36.1b is about calls between services. This header came in through the front door." }
+    },
+    {
+      "situation": "An SSRF bug in the documents importer lets an attacker fetch an internal export endpoint that trusts anything inside the cluster, protected only by one shared INTERNAL_API_KEY that also leaked into logs.",
+      "options": ["36.1b", "36.2a", "36.1a", "36.3b"],
+      "answer": "36.1b",
+      "why": "\"Inside the network\" isn't an identity. Workload identities with mTLS, per-endpoint allowlists of calling services, and passing the end user's authority along let each service check who is calling and for whom.",
+      "trap": { "option": "36.1a", "text": "A mesh can deliver mTLS, but the decision about which caller may do what is 36.1b's." }
+    },
+    {
+      "situation": "The resident app's home screen makes six calls to six services from the phone. On a slow mobile network it takes four seconds, and every app release is needed to change what it shows.",
+      "options": ["36.2b", "36.2a", "36.4", "36.3a"],
+      "answer": "36.2b",
+      "why": "A backend for frontend composes the screen server-side: parallel calls, a deadline, partial results when an optional piece fails, one response shaped for that client.",
+      "trap": { "option": "36.2a", "text": "Putting composition in the shared gateway is how it becomes a monolith. The BFF belongs to the client team." }
+    },
+    {
+      "situation": "Timeouts, breakers, mTLS and trace propagation have each been implemented three times, in Go, TypeScript and Java, by different people, and they behave differently.",
+      "options": ["36.1a", "36.1b", "36.3b", "36.4"],
+      "answer": "36.1a",
+      "why": "A service mesh moves those network behaviours into a proxy beside every service, configured once for all languages, at the price of running and upgrading the mesh itself.",
+      "trap": { "option": "36.3b", "text": "The breaker logic is fine. The problem is maintaining three copies of it." }
+    },
+    {
+      "situation": "A team halves its service's p99 over a quarter, and the home screen's p99 doesn't move. Its calls run in parallel with a slower one.",
+      "options": ["36.4", "36.2b", "36.3a", "36.1a"],
+      "answer": "36.4",
+      "why": "Aggregating many traces shows the real critical path: which spans the request actually waits on. Shortening anything off that path changes nothing the user sees.",
+      "trap": { "option": "36.2b", "text": "The BFF's parallel calls are fine. Choosing where to spend effort needs the critical path across thousands of traces." }
+    }
+  ]
+}

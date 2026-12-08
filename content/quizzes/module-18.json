@@ -1,0 +1,40 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "An integration learns that your counter resets at the top of each minute, and sends 100 requests just before it and 100 just after. Each minute is technically under the limit.",
+      "options": ["18.1", "18.2a", "18.3", "18.2b"],
+      "answer": "18.1",
+      "why": "A fixed window allows up to twice the limit across a boundary. A sliding window counter or a token bucket says not only how much, but how bursty, which \"100 per minute\" never specified.",
+      "trap": { "option": "18.3", "text": "The responses aren't the issue. The algorithm admitted the burst." }
+    },
+    {
+      "situation": "A Pro key is limited to 50 requests a second, enforced by a token bucket inside each pod. On the busiest day the autoscaler reaches 12 pods, and that key gets through at 600 a second.",
+      "options": ["18.2a", "18.1", "18.2b", "18.3"],
+      "answer": "18.2a",
+      "why": "Every pod keeps its own bucket, so the limit multiplies by the replica count. One limit needs one shared state: a central store with atomic updates, leased budgets, or routing each key to one owner.",
+      "trap": { "option": "18.1", "text": "The algorithm is fine. The problem is that twelve copies of it run independently." }
+    },
+    {
+      "situation": "Public form submissions are limited to 10 per minute per IP. A university sends a survey to 30,000 students, all behind eight campus addresses, and most of them get 429s.",
+      "options": ["18.2b", "18.2a", "18.1", "18.3"],
+      "answer": "18.2b",
+      "why": "The limit is keyed on something many people share. Choosing the key (user, API key, tenant, an IPv6 prefix) and deriving the real client IP correctly decide whose budget a request spends.",
+      "trap": { "option": "18.1", "text": "A different algorithm would reject the same students. The key, not the counting, is wrong." }
+    },
+    {
+      "situation": "Login is limited per IP. After a fix that reads the first X-Forwarded-For entry, attackers send a different fake address in that header on every attempt and never hit the limit.",
+      "options": ["18.3", "18.2b", "18.2a", "18.1"],
+      "answer": "18.2b",
+      "why": "The first X-Forwarded-For entry is whatever the client wrote. The client IP has to be read from the right position, counting from the proxies you trust.",
+      "trap": { "option": "18.2a", "text": "The counting is shared correctly across pods. Each request is simply charged to a made-up key." }
+    },
+    {
+      "situation": "When a customer goes over its limit, its SDK retries immediately and its job framework retries too. A spike of 400 rejected sends a second becomes 8,000 requests a second, nearly all rejected.",
+      "options": ["18.1", "18.3", "18.2a", "18.2b"],
+      "answer": "18.3",
+      "why": "The rejection is part of the API. A 429 with Retry-After, limits advertised before they're hit, cheap rejections and documented client behavior (backoff with jitter, one retry layer) keep the storm from forming.",
+      "trap": { "option": "18.2a", "text": "Where the counter lives doesn't matter here. What clients do after the 429 does." }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "lanes": { "you": "your delivery worker", "shop": "customer's endpoint", "attacker": "attacker", "dns": "DNS", "meta": "metadata service" },
+  "state": { "orders": "order ord_88421", "check": "the endpoint checks", "creds": "IAM credentials", "log": "delivery log shows" },
+  "scenarios": [
+    {
+      "tab": "The forged order",
+      "lanes": ["attacker", "shop", "you"],
+      "steps": [
+        { "t": "The URL was treated as the secret", "x": "shop.example.com/hooks/orders marks orders paid and releases them to the warehouse. It's public, and it authenticates nothing.",
+          "state": { "orders": "unpaid", "check": "nothing" } },
+        { "t": "Someone finds it", "x": "In a JavaScript bundle, a subdomain listing, a support screenshot. URLs escape.",
+          "msg": { "from": "attacker", "to": "shop", "label": "POST /hooks/orders {order.paid, ord_88421}", "kind": "bad" }, "state": { "orders": "unpaid", "check": "nothing" } },
+        { "t": "The endpoint does its job", "x": "Nothing was exploited: a public endpoint did what it was built to do, for someone who wasn't you.",
+          "msg": { "from": "shop", "to": "shop", "label": "mark paid, release to warehouse" }, "state": { "orders": "paid and shipped: wrong", "check": "nothing" },
+          "verdict": ["bad", "A webhook receiver is an unauthenticated public API that performs privileged actions."] }
+      ]
+    },
+    {
+      "tab": "Signed, timestamped, with an event id",
+      "lanes": ["you", "shop", "attacker"],
+      "steps": [
+        { "t": "You sign every delivery", "x": "HMAC-SHA256 with the endpoint's secret, over \"{webhook_id}.{timestamp}.{raw_body}\": the exact bytes on the wire, with the time inside the signature.",
+          "msg": { "from": "you", "to": "shop", "label": "Webhook-Id, -Timestamp, -Signature: v1,…" }, "state": { "orders": "unpaid", "check": "signature, then timestamp, then id" } },
+        { "t": "The endpoint verifies before acting", "x": "Recompute the HMAC over the raw body, compare in constant time, reject a timestamp outside five minutes, and remember the event id.",
+          "msg": { "from": "shop", "to": "shop", "label": "signature ✓  age 2 s ✓  new id ✓", "kind": "good" }, "state": { "orders": "paid (real event)", "check": "all three pass" } },
+        { "t": "A forged request has no valid signature", "x": "Without the secret, the attacker can't compute the HMAC, and a plain SHA256(secret + body) would have been open to length extension.",
+          "msg": { "from": "attacker", "to": "shop", "label": "POST forged order.paid → 401", "kind": "good" }, "state": { "orders": "paid (real event)", "check": "bad signature: refused" } },
+        { "t": "A captured real delivery is replayed", "x": "The signature is valid. The timestamp inside it bounds replay to the tolerance window, and the event id the endpoint already processed closes the rest.",
+          "msg": { "from": "attacker", "to": "shop", "label": "replay evt_01HX… → ignored", "kind": "good" }, "state": { "orders": "paid once: correct", "check": "id already processed" },
+          "verdict": ["good", "Proof the request came from you, unmodified and recently, without sending the secret itself."] }
+      ]
+    },
+    {
+      "tab": "The other half: your outbound requests",
+      "lanes": ["attacker", "you", "dns", "meta"],
+      "steps": [
+        { "t": "A user registers a webhook URL", "x": "hooks.example.com resolves to a public address when it's typed in, so a check at registration passes.",
+          "msg": { "from": "attacker", "to": "you", "label": "register https://hooks.example.com" }, "state": { "creds": "safe", "log": "nothing" } },
+        { "t": "At delivery time, DNS says something else", "x": "The attacker controls the DNS record and changes it, or the URL redirects to an internal address.",
+          "msg": { "from": "you", "to": "dns", "label": "hooks.example.com → 169.254.169.254" }, "state": { "creds": "safe", "log": "nothing" } },
+        { "t": "Without egress control, the worker connects", "x": "It POSTs from inside your network to the cloud metadata service, and stores the response for the customer's debugging view.",
+          "msg": { "from": "you", "to": "meta", "label": "POST … → temporary IAM credentials", "kind": "bad" }, "state": { "creds": "exposed: wrong", "log": "the response body" },
+          "verdict": ["bad", "A credential exfiltration tool, with a user interface you built for debugging."] },
+        { "t": "With egress control, the connection is refused", "x": "Check the resolved IP at connect time, after resolution and before any bytes move: loopback, private ranges, link-local and their IPv6 equivalents are blocked, HTTPS only, redirects not followed blindly.",
+          "msg": { "from": "you", "to": "you", "label": "dial 169.254.169.254 → refused", "kind": "good" }, "state": { "creds": "safe: correct", "log": "blocked: private address" },
+          "verdict": ["good", "Validate the address you're about to connect to, not the hostname someone typed hours ago."] }
+      ]
+    }
+  ]
+}

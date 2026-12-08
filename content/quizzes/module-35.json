@@ -1,0 +1,110 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "A 47-row launch spreadsheet is all green. Three hours into launch, verification emails stop after 200 signups because the email account was still under the provider's new-account limits.",
+      "options": [
+        "35.1a",
+        "35.1b",
+        "35.3a",
+        "14.1"
+      ],
+      "answer": "35.1a",
+      "why": "Readiness reviews should verify rather than attest: each item backed by evidence (a load test result, a limit checked with the provider, a restore that ran), focused on what would hurt on launch day.",
+      "trap": {
+        "option": "14.1",
+        "text": "Email infrastructure is the failing system; the checklist that called it ready is the problem."
+      }
+    },
+    {
+      "situation": "The launch plan is a wiki page of steps for migration night, with no timings, no rehearsal, no rollback criteria, and no clear moment after which going back is impossible.",
+      "options": [
+        "35.1b",
+        "35.1a",
+        "35.2a",
+        "24.3a"
+      ],
+      "answer": "35.1b",
+      "why": "A launch plan is a runbook with owners and timings, rehearsed end to end, with go/no-go criteria and its points of no return marked, and a rollback for everything before them.",
+      "trap": {
+        "option": "35.1a",
+        "text": "Readiness asks whether the system is ready; this is how the launch itself is run."
+      }
+    },
+    {
+      "situation": "A beta of twelve cafés on one POS vendor passes. Launch emails all 4,000 restaurants, 1,100 turn ordering on by Friday, and kitchens on another POS vendor never see modifiers.",
+      "options": [
+        "35.2a",
+        "35.2b",
+        "35.1a",
+        "30.2b"
+      ],
+      "answer": "35.2a",
+      "why": "Stage the launch: each stage (dark launch, internal, private beta, early access) answers a question, the beta is chosen for variety, exit criteria are written beforehand, and access is gated by entitlement in production.",
+      "trap": {
+        "option": "30.2b",
+        "text": "Canaries stage a deploy; this is staging who gets a new product."
+      }
+    },
+    {
+      "situation": "120,000 waitlisted people get the launch email in four minutes. Signups jump from 2 to 400 a minute, each copying a 2 MB sample board, and the site falls over.",
+      "options": [
+        "35.2b",
+        "35.2a",
+        "23.4",
+        "22.5b"
+      ],
+      "answer": "35.2b",
+      "why": "Launch-day surges are self-inflicted: admit people in waves, control admission when load rises, make expensive per-user setup lazy, and keep a status channel that works under load.",
+      "trap": {
+        "option": "23.4",
+        "text": "Load leveling helps, but here the surge was created by sending everyone the email at once."
+      }
+    },
+    {
+      "situation": "Ten days of launch watch show low error rates. On the 28th, rent reminders should go to almost every tenant and none do: the job had never had real work before.",
+      "options": [
+        "35.3a",
+        "35.4a",
+        "10.3a",
+        "19.3b"
+      ],
+      "answer": "35.3a",
+      "why": "Hypercare watches a system with no baseline: predictions for what each metric should be, expected counts for scheduled jobs computed independently, and invariants checked after the jobs that change state.",
+      "trap": {
+        "option": "10.3a",
+        "text": "The job ran; nobody had said how much work it should have done."
+      }
+    },
+    {
+      "situation": "Support files 60 tickets a day as Low to Urgent, in-app feedback posts to Slack, and the error tracker holds 2,300 issues nobody looks at.",
+      "options": [
+        "35.4a",
+        "35.4b",
+        "27.1b",
+        "19.2c"
+      ],
+      "answer": "35.4a",
+      "why": "Triage turns reports into decisions: one intake, severity defined by impact and reach rather than how loud the report is, duplicates linked, and an owner and a response time for each level.",
+      "trap": {
+        "option": "35.4b",
+        "text": "Prioritizing the roadmap comes after triage has sorted the incoming problems."
+      }
+    },
+    {
+      "situation": "Sales has 14 promised features, support has 31 open bugs, and engineering has a debt list. Each lives in its own list, and the loudest wins each planning meeting.",
+      "options": [
+        "35.4b",
+        "35.4a",
+        "31.3a",
+        "28.4a"
+      ],
+      "answer": "35.4b",
+      "why": "Put features, bugs and debt on one roadmap, compared on the same terms (customer impact, revenue at risk, cost of delay), with explicit capacity for each kind and decisions made in the open.",
+      "trap": {
+        "option": "31.3a",
+        "text": "31.3a decides which debt matters; 35.4b weighs it against everything else."
+      }
+    }
+  ]
+}

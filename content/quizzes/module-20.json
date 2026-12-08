@@ -1,0 +1,110 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "A team works through the OWASP Top 10 as Jira tickets. Four months later, a free-tier analyst changes workspace_id in a request and reads another company's dashboards.",
+      "options": [
+        "20.1",
+        "20.5",
+        "20.2",
+        "4.3"
+      ],
+      "answer": "20.1",
+      "why": "A checklist isn't a threat model. Start from what the system holds and who might want it, and broken access control (an object fetched without checking it's yours) is the first thing to look for.",
+      "trap": {
+        "option": "4.3",
+        "text": "Authorization models are the fix; the lesson is that the list didn't point the team at it."
+      }
+    },
+    {
+      "situation": "A team that parameterizes every SQL query still ships a reflected script in search, {{7*7}} rendering 49 in an email footer, and a filename that runs a shell command.",
+      "options": [
+        "20.2",
+        "20.1",
+        "20.4",
+        "7.3a"
+      ],
+      "answer": "20.2",
+      "why": "Every injection is data reaching an interpreter as code. The fix is the same shape each time: keep data and code apart with the interpreter's own mechanism (bound parameters, contextual encoding, argument arrays).",
+      "trap": {
+        "option": "7.3a",
+        "text": "Validation narrows input, but only the interpreter's own separation of data and code closes injection."
+      }
+    },
+    {
+      "situation": "A logged-in customer opens a forum post containing a hidden form that posts to the bank. The browser attaches the session cookie, and the transfer passes every check.",
+      "options": [
+        "20.3",
+        "20.2",
+        "20.4",
+        "4.4"
+      ],
+      "answer": "20.3",
+      "why": "The server can't tell a forged cross-site request from a real one by the cookie. SameSite cookies narrow it; a CSRF token the attacker's page can't read closes it.",
+      "trap": {
+        "option": "4.4",
+        "text": "The session wasn't stolen or mismanaged. The browser sent it on the attacker's behalf."
+      }
+    },
+    {
+      "situation": "A pasted \"secure headers\" snippet breaks charts with a CSP nobody understood, and a storage bucket created from the console is quietly public.",
+      "options": [
+        "20.4",
+        "20.6",
+        "20.7",
+        "30.4b"
+      ],
+      "answer": "20.4",
+      "why": "Behaviour is decided by configuration as much as code: security headers chosen deliberately (and rolled out in report-only first), cloud defaults reviewed, and configuration treated as code.",
+      "trap": {
+        "option": "30.4b",
+        "text": "Infrastructure as code helps, but the lesson is that headers and defaults need the same care as code."
+      }
+    },
+    {
+      "situation": "Gift-card redemption is check-balance then redeem, two calls with no guard. Users redeem the same balance twice; no code review or scanner would have caught it.",
+      "options": [
+        "20.5",
+        "20.2",
+        "6.5a",
+        "20.6"
+      ],
+      "answer": "20.5",
+      "why": "Insecure design is fixed at the design stage: threat-model features (abuse cases, races, limits) before building, because no amount of correct code fixes a flawed flow.",
+      "trap": {
+        "option": "6.5a",
+        "text": "Isolation is the eventual fix, but the flaw was in the design and should have been found there."
+      }
+    },
+    {
+      "situation": "A pre-launch penetration test finds eleven issues the team recognizes none of: a debug endpoint enabled on the real server, a CDN caching per-user CSRF tokens, and two flaws that chain into account takeover.",
+      "options": [
+        "20.6",
+        "20.5",
+        "20.4",
+        "21.3b"
+      ],
+      "answer": "20.6",
+      "why": "Some vulnerabilities exist only in the running system: configuration drift, composition and chained flaws. Testing the deployed thing (scanning, penetration tests, bug bounties) is the only way to see them.",
+      "trap": {
+        "option": "20.5",
+        "text": "The design was threat-modeled and clean. The problems appeared in what was actually deployed."
+      }
+    },
+    {
+      "situation": "A compromised CI action prints every secret into public build logs. Teams with 90-day rotation assume their exposure is bounded, but stolen credentials take an average of 292 days to detect.",
+      "options": [
+        "20.7",
+        "30.3a",
+        "3.4",
+        "20.6"
+      ],
+      "answer": "20.7",
+      "why": "Assume secrets leak. The window that matters is leak to detection, so shrink it with short-lived credentials, secret scanning and alerts on unusual use, and practise rotating in minutes.",
+      "trap": {
+        "option": "3.4",
+        "text": "3.4 is where secrets should live. This article starts from them having already leaked."
+      }
+    }
+  ]
+}

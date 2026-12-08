@@ -1,0 +1,125 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Plans are a column and a constant. Then come a custom $59 deal posted in Slack, per-seat pricing counted with SELECT count(*), and API usage above 100,000 calls.",
+      "options": [
+        "15.1",
+        "15.3a",
+        "15.4a",
+        "15.5"
+      ],
+      "answer": "15.1",
+      "why": "Pricing needs a model: products, prices and entitlements as data, with seats and usage metered reliably, so a custom deal or a new price is configuration, not a code change.",
+      "trap": {
+        "option": "15.3a",
+        "text": "Plan changes come later; the model can't yet represent what was sold."
+      }
+    },
+    {
+      "situation": "A charge request times out after 30 seconds. Retrying might charge twice; giving up might mark a paid invoice as failed. Bank debits settle days later, and 3-D Secure needs a browser.",
+      "options": [
+        "15.2a",
+        "15.2b",
+        "15.4a",
+        "17.1a"
+      ],
+      "answer": "15.2a",
+      "why": "Payments are asynchronous: send idempotency keys, treat webhooks from the processor as the source of truth, model states like processing and requires_action, and never infer success from a request returning.",
+      "trap": {
+        "option": "15.2b",
+        "text": "Dunning handles declines. This is not knowing whether a charge happened at all."
+      }
+    },
+    {
+      "situation": "7% of renewals decline every month, and the first version cancels the subscription on the spot, including customers whose bank simply reissued their card.",
+      "options": [
+        "15.2b",
+        "15.3b",
+        "15.2a",
+        "15.1"
+      ],
+      "answer": "15.2b",
+      "why": "Involuntary churn is recoverable: smart retries timed to when cards succeed, card updater services, emails with a one-click payment fix, and a grace period before access is restricted.",
+      "trap": {
+        "option": "15.3b",
+        "text": "Cancellation is what the customer chooses. These customers never meant to leave."
+      }
+    },
+    {
+      "situation": "A customer upgrades from $49 to $99 on day 12. The first version just changes the plan; the second charges $30 and raises the question of what a downgrade on day 20 is owed.",
+      "options": [
+        "15.3a",
+        "15.3b",
+        "15.1",
+        "15.4a"
+      ],
+      "answer": "15.3a",
+      "why": "Plan changes are policy: when upgrades take effect, how proration is computed, whether downgrades wait for period end, all decided once and applied the same way everywhere.",
+      "trap": {
+        "option": "15.3b",
+        "text": "Refunds are related, but the choice here is how plan changes are charged."
+      }
+    },
+    {
+      "situation": "Cancel tears down the tenant immediately on day 3 of a paid month. Fixing that leaves subscriptions flagged cancel_at_period_end that other systems still treat as active, and refunds are decided ticket by ticket.",
+      "options": [
+        "15.3b",
+        "15.3a",
+        "15.2b",
+        "5.3a"
+      ],
+      "answer": "15.3b",
+      "why": "Cancellation is a lifecycle: access until period end, a state every system reads the same way, a written refund policy, and credits as a ledger rather than ad-hoc adjustments.",
+      "trap": {
+        "option": "5.3a",
+        "text": "Tenant deletion is a later step; here access, states and refunds need rules first."
+      }
+    },
+    {
+      "situation": "A monthly cron charges 30,000 subscriptions over seven hours; a deploy restarts it at hour three. Old invoices are re-rendered with today's address, and COUNT(*) + 1 produces two invoice 4471.",
+      "options": [
+        "15.4a",
+        "15.2a",
+        "10.3a",
+        "15.4b"
+      ],
+      "answer": "15.4a",
+      "why": "The billing run must be idempotent per subscription and period, invoices immutable documents once issued, and numbering gapless and concurrency-safe where the law requires it.",
+      "trap": {
+        "option": "10.3a",
+        "text": "10.3a covers scheduled jobs in general; invoices add immutability and legal numbering."
+      }
+    },
+    {
+      "situation": "You charge a German customer $49 with no VAT, a B2B customer with a VAT number should have been reverse-charged, and some US states tax SaaS.",
+      "options": [
+        "15.4b",
+        "15.4a",
+        "15.5",
+        "34.1a"
+      ],
+      "answer": "15.4b",
+      "why": "Tax depends on where the customer is, whether they're a business, and how each jurisdiction classifies the product. Collect evidence of location, validate VAT numbers, and usually use a tax service.",
+      "trap": {
+        "option": "34.1a",
+        "text": "34.1 covers privacy law. This is indirect tax."
+      }
+    },
+    {
+      "situation": "A $12,000 annual contract paid on 15 March is $12,000 of bookings and cash in March, $1,000 of MRR, and about $500 of March revenue, and the board deck mixes them.",
+      "options": [
+        "15.5",
+        "15.4a",
+        "16.2",
+        "15.1"
+      ],
+      "answer": "15.5",
+      "why": "Revenue is recognized as the service is delivered; deferred revenue is a liability until then. Bookings, billings, cash, MRR and ARR each answer a different question and need one written definition.",
+      "trap": {
+        "option": "16.2",
+        "text": "Product metrics measure usage. These are revenue definitions."
+      }
+    }
+  ]
+}

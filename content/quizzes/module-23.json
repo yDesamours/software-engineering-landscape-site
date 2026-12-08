@@ -1,0 +1,125 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "A Node API moves to an 8-vCPU machine and peaks at 27% CPU while p99 stays at 3 seconds. After switching on cluster mode, customers get logged out at random and reminder emails go out eight times.",
+      "options": [
+        "23.1a",
+        "23.1b",
+        "23.5",
+        "23.3"
+      ],
+      "answer": "23.1a",
+      "why": "One Node process uses one core, so a bigger box mostly sits idle. Running several processes works only once state that lived in memory (sessions, counters, timers) moves to shared stores, which is what scaling out requires.",
+      "trap": {
+        "option": "23.1b",
+        "text": "The balancing across workers is fine. The state inside each process is what broke."
+      }
+    },
+    {
+      "situation": "Round robin gives every instance exactly a sixth of the requests, but whenever one instance gets a 6-second CSV export, menu reads sent to it queue for seconds.",
+      "options": [
+        "23.1b",
+        "23.1a",
+        "23.4",
+        "23.5"
+      ],
+      "answer": "23.1b",
+      "why": "Equal requests aren't equal work. Least outstanding requests, or power of two choices, send fewer new requests to a busy instance without knowing why it's busy, as long as errors are counted as load.",
+      "trap": {
+        "option": "23.5",
+        "text": "Moving exports to their own service is a later option. The balancer is the first lever."
+      }
+    },
+    {
+      "situation": "The app tier autoscales from 8 to 30 instances with pools of 20, and Postgres refuses connections. After adding read replicas, employers save a listing and the next page still shows the old title.",
+      "options": [
+        "23.2a",
+        "23.2b",
+        "23.3",
+        "23.1a"
+      ],
+      "answer": "23.2a",
+      "why": "Connections are a budget to plan, with a pooler in front of the database. Replicas add read capacity but lag the primary, so reads that must see the user's own write go to the primary or wait for the replica to catch up.",
+      "trap": {
+        "option": "23.2b",
+        "text": "One primary is still enough here. The problems are the connection budget and replication lag."
+      }
+    },
+    {
+      "situation": "800 inbox queries a second each join six tables in 60 ms. A fourth replica would only run the same expensive query once more, and the primary is one size below the largest instance available.",
+      "options": [
+        "23.2b",
+        "23.2a",
+        "23.3",
+        "23.4"
+      ],
+      "answer": "23.2b",
+      "why": "Replicas share an expensive query out; they don't make it cheaper. A read model maintained for that query, and a deliberate decision about partitioning writes, are the steps beyond one primary.",
+      "trap": {
+        "option": "23.2a",
+        "text": "More replicas is exactly the move that doesn't help here."
+      }
+    },
+    {
+      "situation": "Adding a fifth cache node, placed with hash(key) % 5, drops the hit rate from 97% to 19%, and 48,600 reads a second hit a database sized for 4,800.",
+      "options": [
+        "23.3",
+        "23.2a",
+        "23.1b",
+        "23.5"
+      ],
+      "answer": "23.3",
+      "why": "Once the cache is several nodes, placement and warm-up are part of capacity: consistent placement so a resize moves only a share of keys, and a database sized, or protected, for the hit rate you'll have on a bad day.",
+      "trap": {
+        "option": "23.1b",
+        "text": "Balancing spreads requests. The problem is which node holds which key after the resize."
+      }
+    },
+    {
+      "situation": "On deadline day, the autoscaler takes tax-filing workers from 10 to 300. Throughput stays at 20 returns a second, because the government gateway accepts no more, and the extra workers collect 429s.",
+      "options": [
+        "23.4",
+        "23.1a",
+        "23.5",
+        "23.2b"
+      ],
+      "answer": "23.4",
+      "why": "When a downstream limit is fixed, capacity can't be bought, only time can: a queue drained at the gateway's rate, scaling on the backlog with a cap, a waiting room, and honest expectations about when each return is sent.",
+      "trap": {
+        "option": "23.1a",
+        "text": "Adding machines is the move that changed nothing."
+      }
+    },
+    {
+      "situation": "RSS feeds (25,000 requests a second, 2 ms, mostly cached) and the creator dashboard (400 a second, 60 ms, database-heavy) run in the same service, so every scaling decision fits one and hurts the other.",
+      "options": [
+        "23.5",
+        "23.1b",
+        "23.3",
+        "23.4"
+      ],
+      "answer": "23.5",
+      "why": "Splitting for scale cuts where workloads differ in shape, so each part scales, caches and fails on its own terms, and counts the network hops and consistency each cut costs.",
+      "trap": {
+        "option": "23.3",
+        "text": "Caching helps the feeds, but the issue is that two very different workloads share one deployment."
+      }
+    },
+    {
+      "situation": "At 14,000 customers the database is 4 TB, a migration takes 11 hours, one chain's nightly import slows everyone, and one bad deploy duplicated bookings for every customer at once.",
+      "options": [
+        "23.6",
+        "23.2b",
+        "23.5",
+        "24.2b"
+      ],
+      "answer": "23.6",
+      "why": "After the usual steps, what's left comes from everything being one: one database, one deploy, one failure domain. Cells are complete copies of the stack, each serving a fixed set of customers, deployed in waves.",
+      "trap": {
+        "option": "23.2b",
+        "text": "Sharding splits the database; deploys, caches and application failures would still reach everyone."
+      }
+    }
+  ]
+}

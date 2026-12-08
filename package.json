@@ -1,0 +1,19 @@
+{
+  "name": "software-engineering-landscape-site",
+  "version": "1.0.0",
+  "description": "Interactive site for the Software Engineering Landscape knowledge base",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "highlight.js": "^11.12.0",
+    "markdown-it": "^14.3.3",
+    "markdown-it-footnote": "^4.0.0",
+    "minisearch": "^7.2.0"
+  },
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  }
+}

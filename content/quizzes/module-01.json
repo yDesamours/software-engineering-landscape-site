@@ -1,0 +1,50 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "You ship an installer to four customers. A tax bug needs a fix, and before debugging you must find out which of six versions each runs, on which database, and whether one has a custom branch.",
+      "options": [
+        "1.1",
+        "1.2",
+        "1.3",
+        "2.1"
+      ],
+      "answer": "1.1",
+      "why": "Running the software yourself, one deployment for every customer, is what makes it SaaS: one version, fixes that reach everyone in minutes, and in exchange the operations, multi-tenancy and billing that became your job.",
+      "trap": {
+        "option": "1.2",
+        "text": "The principles come after the decision to run one shared service. This is that decision."
+      }
+    },
+    {
+      "situation": "Two engineers argue whether a report export should go to a queue. \"It won't scale\" against \"simplicity is a principle too\": neither claim has a number, so the most senior voice decides.",
+      "options": [
+        "1.2",
+        "1.1",
+        "1.3",
+        "2.5"
+      ],
+      "answer": "1.2",
+      "why": "Principles like scalability or simplicity only help when they're stated as measurable targets (how many exports, how fast, at what cost), so an argument can be settled by evidence.",
+      "trap": {
+        "option": "2.5",
+        "text": "An ADR would record the decision, but the argument itself needed numbers first."
+      }
+    },
+    {
+      "situation": "A three-person team picks Go because it wins a framework benchmark. Eighteen months later, peak traffic is 40 requests a second and they still can't find a library for a key requirement.",
+      "options": [
+        "1.3",
+        "1.2",
+        "2.1",
+        "3.3"
+      ],
+      "answer": "1.3",
+      "why": "Team fluency, ecosystem fit for your specific requirements and the hiring pool usually decide a stack; raw throughput matters only under pressures most products never reach.",
+      "trap": {
+        "option": "1.2",
+        "text": "General principles don't pick a language. Checking the requirements against each ecosystem does."
+      }
+    }
+  ]
+}

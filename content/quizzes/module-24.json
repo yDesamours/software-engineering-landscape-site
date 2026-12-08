@@ -1,0 +1,110 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "A bad DELETE at 15:40 removes 1.2 million rows. The nightly pg_dump has failed silently for eleven days, and loading it takes almost six hours, mostly rebuilding indexes.",
+      "options": [
+        "24.1a",
+        "24.1b",
+        "6.6",
+        "24.3a"
+      ],
+      "answer": "24.1a",
+      "why": "Backing up is the easy half. Recovery point and time objectives come from point-in-time recovery (a base backup plus archived WAL), physical backups that skip reindexing, alerts on failed backups, and restores drilled regularly.",
+      "trap": {
+        "option": "6.6",
+        "text": "6.6 introduces backups; 24.1a measures what a recovery actually costs and how to shrink it."
+      }
+    },
+    {
+      "situation": "Postgres is restored to 10:58, before a buggy merge job. But resumes deleted from object storage now 404, and search still shows the merged candidates.",
+      "options": [
+        "24.1b",
+        "24.1a",
+        "38.4a",
+        "24.2a"
+      ],
+      "answer": "24.1b",
+      "why": "A system's state lives in several stores that don't share a clock. Recovery has to reconcile them: versioned object storage, rebuilding derived indexes from the source of truth, and deciding what happens to queued jobs.",
+      "trap": {
+        "option": "24.1a",
+        "text": "The database restore worked. The other stores didn't move with it."
+      }
+    },
+    {
+      "situation": "A 25-second network blip on the primary triggers automatic failover. Replication was 3.2 seconds behind, 412 confirmed card authorizations vanish, and the old primary comes back still accepting writes.",
+      "options": [
+        "24.2a",
+        "24.2b",
+        "38.1b",
+        "24.1a"
+      ],
+      "answer": "24.2a",
+      "why": "Redundancy can make things worse. Failover needs fencing so the old primary can't keep writing, a choice between synchronous replication and accepted data loss, and detection that doesn't fire on a brief blip.",
+      "trap": {
+        "option": "38.1b",
+        "text": "38.1b chooses several writers on purpose. Here split brain happened by accident."
+      }
+    },
+    {
+      "situation": "A second region exists for failover. During a partial outage of the main region, nobody decides to fail over for 35 minutes, and the standby can't scale because its image registry and secrets live in the failed region.",
+      "options": [
+        "24.2b",
+        "24.2a",
+        "24.3a",
+        "24.1a"
+      ],
+      "answer": "24.2b",
+      "why": "\"Multi-region\" is three different projects (failover, latency, data residency). Failover needs its dependencies in the other region, decision criteria agreed beforehand, and rehearsals.",
+      "trap": {
+        "option": "24.3a",
+        "text": "Incident command would speed the decision, but the second region wasn't able to take over anyway."
+      }
+    },
+    {
+      "situation": "An outage lasts 82 minutes, and only 12 of them are technical. The rest go to alerts nobody trusts, three engineers investigating in private messages, and nobody updating customers.",
+      "options": [
+        "24.3a",
+        "24.3b",
+        "19.3b",
+        "24.2b"
+      ],
+      "answer": "24.3a",
+      "why": "Incident command assigns roles (an incident commander, a communications lead), severity levels decide who gets involved, and runbooks with expected outputs make the first steps fast.",
+      "trap": {
+        "option": "19.3b",
+        "text": "Better alerting helps the first minutes; the coordination problem is incident command."
+      }
+    },
+    {
+      "situation": "A review held eighteen days later has a \"root cause\" field. It says an engineer ran a migration during business hours, and the actions are \"be more careful\".",
+      "options": [
+        "24.3b",
+        "24.3a",
+        "6.3b",
+        "28.2a"
+      ],
+      "answer": "24.3b",
+      "why": "There is no single root cause. A blameless review held promptly looks for contributing factors (conditions, detection, response) and produces owned, tracked actions, measured over many incidents.",
+      "trap": {
+        "option": "6.3b",
+        "text": "Safer migrations are one action. The review process itself is what produced the wrong lesson."
+      }
+    },
+    {
+      "situation": "A freelancer asks to be erased. ON DELETE CASCADE removes invoices the law requires you to keep, leaves her photo in object storage and search, and a later backup restore briefly brings her back.",
+      "options": [
+        "24.4",
+        "34.1a",
+        "24.1b",
+        "6.6"
+      ],
+      "answer": "24.4",
+      "why": "Retention and erasure are designed per data type: what must be kept, what must be forgotten, erasure that reaches copies and derived stores, a plan for backups, and an audit log that is itself minimal.",
+      "trap": {
+        "option": "34.1a",
+        "text": "34.1a maps the data and rights legally; 24.4 is the system work of keeping and forgetting it."
+      }
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Five clients need different slices of shows and episodes. The REST API grows a field per client, and the car integration makes six round trips per screen.",
+      "options": [
+        "8.1a",
+        "8.2",
+        "8.3a",
+        "8.1b"
+      ],
+      "answer": "8.1a",
+      "why": "A schema describes what can be asked, and each client asks for exactly the shape it needs in one request, which is GraphQL's core trade.",
+      "trap": {
+        "option": "8.2",
+        "text": "8.2 weighs whether GraphQL is worth it overall. This article is what it changes."
+      }
+    },
+    {
+      "situation": "PATCH /applications/{id} becomes updateApplication(input) with every field optional. Moving a candidate to \"offer\" without an approved offer is now possible from the API.",
+      "options": [
+        "8.1b",
+        "8.4",
+        "8.1a",
+        "8.3b"
+      ],
+      "answer": "8.1b",
+      "why": "Mutations should name business actions (advanceStage, makeOffer) with their own inputs and payloads that report domain errors, rather than generic updates that bypass the rules.",
+      "trap": {
+        "option": "8.4",
+        "text": "Permissions aren't the gap: an allowed user can still produce an invalid state."
+      }
+    },
+    {
+      "situation": "A team must decide whether a fleet platform's four clients should move to GraphQL, and prices one small feature, a next-service date in the vehicle list, in both styles.",
+      "options": [
+        "8.2",
+        "8.1a",
+        "8.3c",
+        "7.1a"
+      ],
+      "answer": "8.2",
+      "why": "GraphQL wins when many clients need different shapes and the team owns a schema; REST wins for HTTP caching, simple public APIs and tooling. Many systems use both, each where it fits.",
+      "trap": {
+        "option": "8.1a",
+        "text": "8.1a explains what GraphQL is. This is deciding whether to adopt it."
+      }
+    },
+    {
+      "situation": "A forum's thread page is one GraphQL query of nine fields, and it runs 312 SQL queries: one for each answer's author, each comment, each comment's author.",
+      "options": [
+        "8.3a",
+        "8.3b",
+        "6.4a",
+        "8.3c"
+      ],
+      "answer": "8.3a",
+      "why": "Resolvers run per field, so nested lists fan out into N+1 queries. A DataLoader batches the keys requested in one tick into one query, scoped per request.",
+      "trap": {
+        "option": "6.4a",
+        "text": "Same symptom as ORM lazy loading, but the cause and fix live in the resolvers."
+      }
+    },
+    {
+      "situation": "A query nests artists, albums, tracks and featuredArtists four levels deep. Each level defaults to 20 items, and one request asks for 160,000 objects.",
+      "options": [
+        "8.3b",
+        "8.3a",
+        "8.4",
+        "8.3c"
+      ],
+      "answer": "8.3b",
+      "why": "Depth limits aren't enough. Estimating each query's cost from its arguments before executing it, with a budget per request and per client, stops expensive queries without blocking ordinary ones.",
+      "trap": {
+        "option": "8.3a",
+        "text": "Batching makes each level efficient; it doesn't stop a query from asking for 160,000 objects."
+      }
+    },
+    {
+      "situation": "The top-stories feed was a CDN-cached GET. As POST /graphql it reaches the origin 40,000 times a minute, because CDNs don't cache POST bodies.",
+      "options": [
+        "8.3c",
+        "8.3b",
+        "8.2",
+        "8.1a"
+      ],
+      "answer": "8.3c",
+      "why": "Persisted queries turn a query into an ID that can be sent with GET, cached by CDNs, and allowlisted, so only queries your own clients ship can run.",
+      "trap": {
+        "option": "8.2",
+        "text": "Going back to REST is one option, but persisted queries keep GraphQL and get caching back."
+      }
+    },
+    {
+      "situation": "Compensation was guarded on one REST route. In the graph, it's reachable through employee, team.members, review.reviewer and search, and two of those paths don't check.",
+      "options": [
+        "8.4",
+        "8.1b",
+        "8.3b",
+        "4.3"
+      ],
+      "answer": "8.4",
+      "why": "In a graph, data is reachable along many paths, so authorization belongs on the field or type (or in the data layer), not on the entry point.",
+      "trap": {
+        "option": "4.3",
+        "text": "The authorization model is fine. Where it's enforced in a graph is the problem."
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "PR A renames a function and updates every caller; PR B, branched the same morning, adds a new caller of the old name. Both are green, both merge, and main stops compiling.",
+      "options": ["30.1a", "30.1b", "30.2a", "30.3a"],
+      "answer": "30.1a",
+      "why": "A green check tested each branch, not main with the change. Testing the merge result (a merge queue, or requiring branches to be up to date) makes the check mean \"main, with this change, works\".",
+      "trap": { "option": "30.1b", "text": "Speed isn't the issue. The check tested the wrong combination of code." }
+    },
+    {
+      "situation": "The pipeline takes 28 minutes: six of them installing 1,900 packages with no cache, and every package of the monorepo built and tested on every change.",
+      "options": ["30.1b", "30.1a", "30.4a", "30.3a"],
+      "answer": "30.1b",
+      "why": "Measure where the minutes go, then cache dependencies and build outputs, run only what a change affects, and parallelize what remains, with a budget so the time doesn't creep back.",
+      "trap": { "option": "30.4a", "text": "Image builds are part of it, but most of the time here is install and test work done on every change." }
+    },
+    {
+      "situation": "Release day every second Thursday ships 60 PRs at once. Images are built separately for staging and production, and a rollback crashes because a migration renamed a column.",
+      "options": ["30.2a", "30.2b", "30.4b", "30.1a"],
+      "answer": "30.2a",
+      "why": "Continuous delivery: build one artifact per commit and promote it by digest, keep configuration out of the image, make every migration work with the current and next version, and deploy small batches often.",
+      "trap": { "option": "30.2b", "text": "Canaries control exposure for a deploy that's already small and routine. This team isn't there yet." }
+    },
+    {
+      "situation": "A tax bug that only affects some restaurants reaches 100% of traffic in four minutes. Health checks stay green, customers notice after 25 minutes, and the rollback takes another 12.",
+      "options": ["30.2b", "30.2a", "30.1a", "30.4a"],
+      "answer": "30.2b",
+      "why": "Progressive delivery controls exposure: a canary at 1%, judged against the stable version on a business metric as well as errors and latency, aborts by setting the canary's weight to zero.",
+      "trap": { "option": "30.2a", "text": "The team already deploys small and often. What's missing is control over how much traffic sees a new version." }
+    },
+    {
+      "situation": "To label fork PRs, a workflow switched to pull_request_target and checked out the PR's code with a write token. A contributor's PR publishes a malicious version of the SDK.",
+      "options": ["30.3a", "30.1a", "30.4b", "30.2b"],
+      "answer": "30.3a",
+      "why": "A pipeline runs code anyone can propose and holds credentials that reach production. Untrusted code must run without secrets, actions must be pinned by commit, and deploy credentials should be short-lived OIDC tokens scoped per job.",
+      "trap": { "option": "30.4b", "text": "Infrastructure as code is about describing infrastructure. This is about what the pipeline itself is trusted to do." }
+    },
+    {
+      "situation": "The API image is 1.4 GB, built from node:20 with COPY . . before npm install, runs as root, and ships the .env file that happened to be in the build context.",
+      "options": ["30.4a", "30.1b", "30.3a", "30.2a"],
+      "answer": "30.4a",
+      "why": "A deliberate Dockerfile: a slim base, multi-stage build, dependency layers before source so the cache works, a .dockerignore, a non-root user, and an image scanned and pinned by digest.",
+      "trap": { "option": "30.3a", "text": "The leaked file came from the image build, not from the CI platform's secrets." }
+    },
+    {
+      "situation": "A European customer needs an EU copy of production, and nobody can list what production consists of. Months earlier, someone opened Postgres to the internet \"temporarily\" and never closed it.",
+      "options": ["30.4b", "30.4a", "30.2a", "30.3a"],
+      "answer": "30.4b",
+      "why": "Infrastructure described as code can be reviewed before it changes, reproduced in another region, compared across environments, and checked for drift against what's actually running.",
+      "trap": { "option": "30.2a", "text": "Delivery of the application is fine. The infrastructure under it exists only as its current state." }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "A CSV import handler fetches an exchange rate for each of 480 rows inside the request. It takes 50 seconds, the load balancer times out at 30, and the user uploads again, importing everything twice.",
+      "options": ["10.1a", "10.4a", "10.2a", "10.3a"],
+      "answer": "10.1a",
+      "why": "Work that outlives the user's patience belongs outside the request: accept the upload, enqueue a job, return 202 with a status to poll, and make the job idempotent so a second upload doesn't double the data.",
+      "trap": { "option": "10.4a", "text": "Fifty seconds isn't a long-running operation yet. The first step is getting it out of the request at all." }
+    },
+    {
+      "situation": "The carrier API blips for forty seconds. 200 label jobs fail, each retries five times within two seconds, and the blip becomes a four-minute outage.",
+      "options": ["10.2a", "10.2b", "10.4b", "10.1a"],
+      "answer": "10.2a",
+      "why": "Retries amplify load in proportion to the failure rate. Exponential backoff with jitter spreads them out, a retry budget caps the total, and permanent errors such as a 422 aren't retried at all.",
+      "trap": { "option": "10.4b", "text": "The fleet's size isn't the issue. Its retry policy is." }
+    },
+    {
+      "situation": "One tenant starts twelve 35-minute exports before a board meeting. All twenty workers end up in exports, and password-reset emails wait half an hour behind them.",
+      "options": ["10.2b", "10.2a", "10.4a", "10.3a"],
+      "answer": "10.2b",
+      "why": "One FIFO queue lets the biggest, slowest work occupy everything. Separate queues or worker pools by latency class, and per-tenant concurrency limits, keep a heavy tenant from starving everyone else.",
+      "trap": { "option": "10.4a", "text": "The exports run fine. The problem is what they take away from everyone else." }
+    },
+    {
+      "situation": "Nightly billing runs on three replicas, so a lock with a 30-minute TTL lets one of them run. In a big month the run takes 90 minutes, the lock expires, and a second replica starts charging the same cards.",
+      "options": ["10.3a", "10.4a", "10.2b", "10.1a"],
+      "answer": "10.3a",
+      "why": "A lock with a timeout guarantees at most one lease holder, not one runner. Scheduled work needs idempotent per-item processing (a record per subscription per period), so a second runner does nothing harmful.",
+      "trap": { "option": "10.4a", "text": "Checkpoints would help a long job resume. What's missing is protection against two runs at once." }
+    },
+    {
+      "situation": "A four-hour archive ingest has never finished in production: deploys go out every ninety minutes, and each redelivery starts again at page one.",
+      "options": ["10.4a", "10.3a", "10.2a", "10.4b"],
+      "answer": "10.4a",
+      "why": "A job longer than the interval between deploys needs to record progress: split it into chunks, checkpoint what's done, and let a redelivered job resume, with progress visible to the user.",
+      "trap": { "option": "10.2a", "text": "Retrying sooner or later doesn't help a job that restarts from zero every time." }
+    },
+    {
+      "situation": "To drain a backlog, workers are scaled from 20 to 60 replicas. Ninety seconds later the website is down: Postgres reports too many clients.",
+      "options": ["10.4b", "10.2b", "10.1a", "10.2a"],
+      "answer": "10.4b",
+      "why": "Every worker is a client of the database and of partners. Adding up the fleet's connections and rate limits, and capping concurrency per dependency rather than per worker, keeps scaling workers from taking down everything they share.",
+      "trap": { "option": "10.2b", "text": "This is about the fleet's total pressure on shared resources, not the order jobs run in." }
+    }
+  ]
+}

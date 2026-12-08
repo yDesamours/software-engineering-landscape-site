@@ -1,0 +1,95 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "After login, the server knew who the user was. A JWT with a 24-hour lifetime now carries that, and when an account is compromised, nothing can revoke it before it expires.",
+      "options": [
+        "4.1a",
+        "4.4",
+        "4.1b",
+        "4.3"
+      ],
+      "answer": "4.1a",
+      "why": "Server-side sessions are revocable but need a lookup; stateless tokens avoid the lookup but can't be taken back. Short-lived access tokens with refresh tokens trade between the two.",
+      "trap": {
+        "option": "4.4",
+        "text": "4.4 is about killing everything a session spawned. The choice of session or token comes first."
+      }
+    },
+    {
+      "situation": "To read users' Google calendars, a scheduling tool asks for their Google email and password and stores them so a worker can log in as them.",
+      "options": [
+        "4.1b",
+        "4.1a",
+        "4.2",
+        "4.1c"
+      ],
+      "answer": "4.1b",
+      "why": "OAuth delegates a narrow scope without the password: the authorization code flow with state, PKCE and an exact redirect URI. OpenID Connect adds a verified identity on top.",
+      "trap": {
+        "option": "4.2",
+        "text": "Hashing can't help: the scheme needs the original password back. The fix is never asking for it."
+      }
+    },
+    {
+      "situation": "Your login takes 40,000 attempts in six hours, one or two per account, from different IPs, using real email and password pairs from another company's breach.",
+      "options": [
+        "4.1c",
+        "4.2",
+        "4.3",
+        "4.4"
+      ],
+      "answer": "4.1c",
+      "why": "Credential stuffing beats correct password storage. Breached-password checks, a second factor, and phishing-resistant passkeys change what an attacker needs.",
+      "trap": {
+        "option": "4.2",
+        "text": "The passwords are stored perfectly. Users reused them elsewhere."
+      }
+    },
+    {
+      "situation": "A backup with the users table leaks. Passwords are SHA-256 with a per-user salt, and a single GPU tests billions of candidate passwords a second against each account.",
+      "options": [
+        "4.2",
+        "4.1c",
+        "4.1a",
+        "4.4"
+      ],
+      "answer": "4.2",
+      "why": "Password hashes must be slow and memory-hard (Argon2id or bcrypt with sensible parameters), so each guess costs the attacker real time, and parameters must be upgradeable on login.",
+      "trap": {
+        "option": "4.1c",
+        "text": "A second factor protects logins, not a leaked hash file."
+      }
+    },
+    {
+      "situation": "A year of features later, the code checks IsAdmin, owner IDs and ad-hoc conditions in forty places, and an endpoint that fetches one project by ID forgot to check the tenant.",
+      "options": [
+        "4.3",
+        "4.1a",
+        "4.4",
+        "4.1b"
+      ],
+      "answer": "4.3",
+      "why": "Authorization needs a model (roles with conditions, attributes, or relationships) enforced in one place that every endpoint goes through, with permissions kept apart from plan entitlements.",
+      "trap": {
+        "option": "4.1a",
+        "text": "Who the user is was never in doubt. What they may do was checked inconsistently."
+      }
+    },
+    {
+      "situation": "After a compromised account, you reset the password and delete the session. A remember-me cookie, a mobile refresh token, an API key and an open WebSocket are still alive.",
+      "options": [
+        "4.4",
+        "4.1a",
+        "4.2",
+        "4.3"
+      ],
+      "answer": "4.4",
+      "why": "A session is a family of credentials descended from one login. Track them together, so \"sign out everywhere\" and a password change revoke every one, and show users their devices.",
+      "trap": {
+        "option": "4.1a",
+        "text": "Tokens versus sessions is a design choice; here every credential type needed revoking together."
+      }
+    }
+  ]
+}

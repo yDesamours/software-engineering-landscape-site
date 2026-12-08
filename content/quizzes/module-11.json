@@ -1,0 +1,65 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Inspection photos are written to the local disk of whichever pod took the upload, so downloads fail half the time, and a 400 MB drone video ties up an app worker for minutes.",
+      "options": [
+        "11.1a",
+        "11.2a",
+        "11.4a",
+        "11.3a"
+      ],
+      "answer": "11.1a",
+      "why": "Uploads should go straight to object storage with pre-signed URLs, in multipart chunks that resume, with the app recording the object only after checking type and size, and scanning before anyone else can download it.",
+      "trap": {
+        "option": "11.4a",
+        "text": "Serving files is the other direction. Getting them in safely comes first."
+      }
+    },
+    {
+      "situation": "Storage was budgeted at $9,200 a month from the per-GB price. The first invoice is three times that: egress, requests and retrieval cost more than the bytes.",
+      "options": [
+        "11.2a",
+        "11.1a",
+        "11.4a",
+        "11.3a"
+      ],
+      "answer": "11.2a",
+      "why": "Object storage pricing has several meters: storage class, egress, requests, retrieval and minimum durations. Lifecycle rules and a CDN decide the bill as much as the gigabytes do.",
+      "trap": {
+        "option": "11.4a",
+        "text": "A CDN helps the egress line, but the whole cost model was missing."
+      }
+    },
+    {
+      "situation": "The gallery grid changes from 400px to 480px, and 40 million existing photos each need two new renditions before the redesign can ship.",
+      "options": [
+        "11.3a",
+        "11.2a",
+        "11.1a",
+        "11.4a"
+      ],
+      "answer": "11.3a",
+      "why": "Renditions pre-computed for one layout couple storage to design. Generating them lazily on first request, behind a closed list of presets, with request collapsing and a concurrency limit, lets layouts change freely.",
+      "trap": {
+        "option": "11.2a",
+        "text": "Storage cost grows too, but the root issue is when derivatives are made."
+      }
+    },
+    {
+      "situation": "Course videos sit in a public bucket behind unguessable keys. A link shared on Discord lets hundreds of people watch; seven-day signed URLs only make the leak weekly.",
+      "options": [
+        "11.4a",
+        "11.1a",
+        "11.2a",
+        "20.7"
+      ],
+      "answer": "11.4a",
+      "why": "The URL is the credential. Short-lived signed URLs or cookies minted per request after an authorization check, served through a CDN that verifies them, limit what a leaked link can do.",
+      "trap": {
+        "option": "20.7",
+        "text": "No secret leaked in the usual sense: the link itself was the permission."
+      }
+    }
+  ]
+}

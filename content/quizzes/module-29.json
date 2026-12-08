@@ -1,0 +1,80 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Insurer invoicing lived on its own branch for five weeks. Merging it took two days and still broke group classes, and a fix made on a release branch never reached develop.",
+      "options": [
+        "29.1a",
+        "29.1b",
+        "29.2b",
+        "30.1a"
+      ],
+      "answer": "29.1a",
+      "why": "The longer work stays apart, the more it costs to bring together. Short-lived branches or trunk-based development, with unfinished work behind flags, keep integration small and continuous.",
+      "trap": {
+        "option": "30.1a",
+        "text": "CI checks the merge; the branching model decides how much there is to merge."
+      }
+    },
+    {
+      "situation": "git bisect lands on commits that don't build, and git blame on the rounding line shows \"Apply prettier to entire codebase\" and a commit called \"fix\".",
+      "options": [
+        "29.1b",
+        "29.1a",
+        "29.2a",
+        "31.4a"
+      ],
+      "answer": "29.1b",
+      "why": "History you can use needs each commit on main to build and do one thing, with a message that says why: squash or rebase work-in-progress commits, and keep formatting sweeps out of blame.",
+      "trap": {
+        "option": "31.4a",
+        "text": "Documentation can't replace a history that explains why each line changed."
+      }
+    },
+    {
+      "situation": "Pull requests wait 26 hours for a first comment, an 1,800-line change is approved in eleven minutes with a dose-calculation bug, and one senior reviews 60% of all code.",
+      "options": [
+        "29.2a",
+        "29.2b",
+        "32.2b",
+        "31.3b"
+      ],
+      "answer": "29.2a",
+      "why": "Review helps when it's fast and small: a response-time norm, small pull requests, reviewing for what matters (correctness, design, risk), and spreading knowledge so one person isn't a bottleneck.",
+      "trap": {
+        "option": "29.2b",
+        "text": "Automation frees reviewers' attention; the review practice itself is the problem here."
+      }
+    },
+    {
+      "situation": "A third of review comments are about formatting, CI isn't required to pass, and people merge with red builds, until a real failure in door scanning ships.",
+      "options": [
+        "29.2b",
+        "29.2a",
+        "21.5",
+        "30.1a"
+      ],
+      "answer": "29.2b",
+      "why": "Before a human looks, machines should: formatters and linters that fix rather than comment, required checks, code owners for sensitive paths, PR templates, and dependency bots.",
+      "trap": {
+        "option": "21.5",
+        "text": "Flaky tests are part of it, but the fix here is making checks required and automatic."
+      }
+    },
+    {
+      "situation": "The runbook in Confluence calls a script that was renamed, setup instructions disagree across the README, a wiki page and .nvmrc, and decisions live in Slack threads.",
+      "options": [
+        "29.3a",
+        "31.4a",
+        "32.1a",
+        "2.5"
+      ],
+      "answer": "29.3a",
+      "why": "Give each kind of knowledge one home, chosen by what makes it wrong: things that change with the code live in the repository and are reviewed with it; the wiki, tracker and chat each hold their own kind.",
+      "trap": {
+        "option": "31.4a",
+        "text": "31.4a is what to write; 29.3a is where each thing should live."
+      }
+    }
+  ]
+}

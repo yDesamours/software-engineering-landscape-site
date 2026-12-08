@@ -1,0 +1,80 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Support fixes customer problems with a scaffolded admin panel that can edit any column of any table, plus a shared fixes.sql that engineers run in production.",
+      "options": [
+        "26.1a",
+        "26.3a",
+        "26.2a",
+        "26.1b"
+      ],
+      "answer": "26.1a",
+      "why": "Admin tools should expose operations (extend a trial, merge accounts, move an appointment) that apply the same rules and audit as the product, not raw rows.",
+      "trap": {
+        "option": "26.3a",
+        "text": "Permissions matter, but the tool itself lets anyone do anything to any row."
+      }
+    },
+    {
+      "situation": "An owner's bank details were changed the day before payroll. The audit log says she did it herself, but it was a support agent using \"Log in as\".",
+      "options": [
+        "26.1b",
+        "26.3a",
+        "26.1a",
+        "4.4"
+      ],
+      "answer": "26.1b",
+      "why": "Impersonation needs two names on every action (the agent and the user), visible banners, limited scope and duration, and customer-visible records; suspension and locks need the same care.",
+      "trap": {
+        "option": "4.4",
+        "text": "The session worked as designed. The problem is whose name went on the action."
+      }
+    },
+    {
+      "situation": "\"Why didn't this subscriber get my campaign?\" has seven possible answers, and support asks an engineer to run queries every time.",
+      "options": [
+        "26.2a",
+        "26.1a",
+        "19.1a",
+        "27.1a"
+      ],
+      "answer": "26.2a",
+      "why": "Make the system explain itself: diagnostic views that evaluate the same rules the product uses and say which one applied, entitlement explanations, and safe exports.",
+      "trap": {
+        "option": "19.1a",
+        "text": "Logs are for engineers. Support needs the product to answer the question directly."
+      }
+    },
+    {
+      "situation": "A product manager sets a flag to 100% believing she's in staging, and during an outage nobody can find the kill switch, named recs-v2-fallback-tmp.",
+      "options": [
+        "26.2b",
+        "26.2a",
+        "3.4",
+        "30.2b"
+      ],
+      "answer": "26.2b",
+      "why": "A flag change is a production change: clear environments, review for risky flips, owners and expiry dates, named kill switches in runbooks, and an audit trail of who changed what.",
+      "trap": {
+        "option": "3.4",
+        "text": "3.4 introduces flags; 26.2b is operating hundreds of them safely."
+      }
+    },
+    {
+      "situation": "Every first-line agent, including outsourced contractors, can see freelancers' ID documents and bank details. One agent looks up her ex-partner's new address.",
+      "options": [
+        "26.3a",
+        "26.1b",
+        "26.1a",
+        "34.1a"
+      ],
+      "answer": "26.3a",
+      "why": "Staff need least privilege too: roles matched to the job, sensitive data revealed only with a reason and logged, elevation that is temporary and approved, and access reviews.",
+      "trap": {
+        "option": "26.1b",
+        "text": "Impersonation is one power; this is what each staff role can see at all."
+      }
+    }
+  ]
+}

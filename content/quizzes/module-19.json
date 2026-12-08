@@ -1,0 +1,61 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "A venue says checkouts have failed since lunch. The logs say \"Processing order 88213\" and \"Payment started\", with no venue, no request ID and no outcome, interleaved from eight pods.",
+      "options": ["19.1a", "19.2b", "19.2c", "19.4"],
+      "answer": "19.1a",
+      "why": "A log line is a record: constant messages, fields for venue, order and request ID bound once and carried everywhere, and one wide event per unit of work with its outcome, so the question becomes a query.",
+      "trap": { "option": "19.2b", "text": "Tracing would help later. First the logs need to be records you can filter." }
+    },
+    {
+      "situation": "Searching the log store for a test patient's email returns 14,000 hits in eleven fields, including full URLs with live password-reset tokens and a debug line dumping intake forms.",
+      "options": ["19.1b", "19.1a", "19.3a", "19.3b"],
+      "answer": "19.1b",
+      "why": "Logs are a database nobody secured. Classify fields, log by allowlist rather than denylist, redact in layers, pseudonymize where you need \"same person\", and test for leaks like any other bug.",
+      "trap": { "option": "19.3a", "text": "Redaction in the pipeline is one layer. The design starts at what each service is allowed to log." }
+    },
+    {
+      "situation": "/health runs SELECT 1 and is used for liveness. During a 20-second database stall, Kubernetes restarts all twelve pods, including the ones serving pages from their cache.",
+      "options": ["19.2a", "19.3b", "19.2b", "19.4"],
+      "answer": "19.2a",
+      "why": "Liveness, readiness and startup are three questions. Liveness checks only what a restart fixes; readiness checks local conditions; a shared dependency's failure belongs in alerts, not in probes that act on every pod at once.",
+      "trap": { "option": "19.3b", "text": "Better alerting wouldn't stop the probes from restarting healthy pods." }
+    },
+    {
+      "situation": "POST /orders p99 rises from 400 ms to 2.8 s while every downstream service's dashboard shows its own p99 unchanged.",
+      "options": ["19.2b", "19.4", "19.1a", "19.2a"],
+      "answer": "19.2b",
+      "why": "Distributed tracing shows one request's spans as a tree: where time is spent, and the gaps between spans (queues, retries, connection waits) that no single service's metrics show.",
+      "trap": { "option": "19.4", "text": "More dashboards would show more unchanged numbers. The time is spent between the services." }
+    },
+    {
+      "situation": "After a release, the settings page is blank for 2,100 users. The error tracker recorded 11,300 events, in a project with 48,000 unresolved issues and a muted alert channel.",
+      "options": ["19.2c", "19.1a", "19.3b", "19.2b"],
+      "answer": "19.2c",
+      "why": "Error tracking works when grouping is right (fingerprints, source maps so issues survive deploys), releases are tagged so \"new in this release\" means something, and alerts fire on change, not on existence.",
+      "trap": { "option": "19.3b", "text": "Alert routing matters, but the tracker's 48,000 issues had to become readable first." }
+    },
+    {
+      "situation": "A customs integration fails 400 times in an hour. Two services each head-sample 5% independently, so almost none of the failures has a complete trace, and the vendor lock-in makes changing anything a two-quarter project.",
+      "options": ["19.3a", "19.2b", "19.2c", "19.1b"],
+      "answer": "19.3a",
+      "why": "A telemetry pipeline (OpenTelemetry SDKs, agents and gateways) moves decisions out of thirty services: tail sampling that keeps every error, redaction in one place, and backends you can switch.",
+      "trap": { "option": "19.2b", "text": "The traces are instrumented. What's wrong is where sampling and routing decisions are made." }
+    },
+    {
+      "situation": "A full disk produces 212 notifications in four minutes. The one that names the cause is number 147, and its 80% warning fired three weeks earlier into a channel with 4,000 unread messages.",
+      "options": ["19.3b", "19.4", "19.2a", "19.2c"],
+      "answer": "19.3b",
+      "why": "Page only for symptoms users feel, group and suppress what follows from one cause, route warnings to someone who'll act on them, attach runbooks, and measure alert quality.",
+      "trap": { "option": "19.4", "text": "Dashboards help during the incident. Getting the right alert to the right person comes first." }
+    },
+    {
+      "situation": "The on-call engineer finds 23 checkout dashboards. The one he opens has 64 panels, takes 40 seconds to load, and shows a missing error metric as zero.",
+      "options": ["19.4", "19.3b", "19.1a", "19.3a"],
+      "answer": "19.4",
+      "why": "A dashboard is a path of questions: one layout for every service, honest visuals (missing is not zero), a baseline for \"is this normal?\", links to what changed, and dashboards kept as code with owners.",
+      "trap": { "option": "19.3a", "text": "The metrics were renamed by the pipeline migration, but the dashboard's design is the problem." }
+    }
+  ]
+}

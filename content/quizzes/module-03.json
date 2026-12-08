@@ -1,0 +1,65 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Adding one enum value means a PR to a shared package, a version bump, a publish, then three more PRs to bump the dependency in each app, and the worker is on 2.2 while the API is on 2.3.",
+      "options": [
+        "3.1",
+        "3.3",
+        "3.2",
+        "3.4"
+      ],
+      "answer": "3.1",
+      "why": "Repository and package structure decide how much ceremony a change costs. Code that changes together in one repository (a monorepo, or fewer shared packages) makes it one atomic change.",
+      "trap": {
+        "option": "3.3",
+        "text": "Version ranges matter, but the cost comes from splitting code that changes together."
+      }
+    },
+    {
+      "situation": "A twelve-line change takes six hours: CI fails on an unused import, then on formatting, then on a test that passes locally because the new engineer has Postgres 17 and the project uses 16.",
+      "options": [
+        "3.2",
+        "3.1",
+        "3.3",
+        "3.4"
+      ],
+      "answer": "3.2",
+      "why": "The checks CI runs should run first on the developer's machine (editor settings, pre-commit hooks), and the environment should come from the repository, such as containers and pinned tool versions.",
+      "trap": {
+        "option": "3.3",
+        "text": "Dependencies aren't the issue; the local environment and feedback loop are."
+      }
+    },
+    {
+      "situation": "At 11 p.m. you check out v2.4.1 to ship a one-line fix, and the build fails: a transitive patch release removed a function, because the manifest asked for ^1.2.0 and no lockfile was committed.",
+      "options": [
+        "3.3",
+        "3.2",
+        "3.1",
+        "3.4"
+      ],
+      "answer": "3.3",
+      "why": "Reproducible builds need a committed lockfile, pinned toolchains and a policy for updates, so an old tag builds exactly as it did when it shipped.",
+      "trap": {
+        "option": "3.4",
+        "text": "Configuration differs between environments; this is the build itself not being reproducible."
+      }
+    },
+    {
+      "situation": "A retry feature works in staging but gives up after one attempt in production, because retry.maxAttempts was never added to prod.yaml and the code silently defaults to 1.",
+      "options": [
+        "3.4",
+        "3.3",
+        "3.2",
+        "3.1"
+      ],
+      "answer": "3.4",
+      "why": "Configuration should be validated at startup against a schema, with required keys failing loudly, secrets kept apart, and feature flags kept separate from settings.",
+      "trap": {
+        "option": "3.3",
+        "text": "The build was fine. The configuration it ran with was incomplete."
+      }
+    }
+  ]
+}

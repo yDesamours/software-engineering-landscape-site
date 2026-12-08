@@ -1,0 +1,62 @@
+{
+  "title": "Which article solves it?",
+  "intro": "Eight situations from real systems. For each one, pick the article that deals with it.",
+  "items": [
+    {
+      "situation": "After a deploy, finance finds 40 orders that were paid but never got tickets. The handler commits the order, then publishes TicketsPurchased to Kafka.",
+      "options": ["37.2a", "37.2b", "37.4a", "37.1a"],
+      "answer": "37.2a",
+      "why": "This is the dual write: the pod was killed between the commit and the publish. Writing the event to an outbox table in the same transaction, and letting a relay publish it, makes the event exist exactly when the order does.",
+      "trap": { "option": "37.4a", "text": "A saga coordinates several steps across services. Here a single step writes to two systems, and that's the outbox's job." }
+    },
+    {
+      "situation": "Notifications is 50 minutes behind on Black Friday. Operations scales it from 12 pods to 40, and the lag keeps growing.",
+      "options": ["37.3a", "37.2b", "37.2a", "37.4b"],
+      "answer": "37.2b",
+      "why": "Each partition goes to exactly one consumer in a group. The topic has 12 partitions, so 28 of the 40 pods sit idle. The partition count caps parallelism and has to be chosen up front.",
+      "trap": { "option": "37.3a", "text": "Stream processing is about state, windows and event time. Here the consumers simply can't share the work." }
+    },
+    {
+      "situation": "A travel booking holds a hotel room and charges the card, then the airline rejects the ticket. The room hold and the charge both stay in place, and support releases them by hand.",
+      "options": ["37.2a", "37.4b", "37.4a", "37.1a"],
+      "answer": "37.4a",
+      "why": "One business action spans several services with no shared transaction. A saga defines a compensation for each completed step (release the room, refund the charge) and runs them when a later step fails.",
+      "trap": { "option": "37.4b", "text": "A workflow engine is one way to run a saga durably, but the missing piece here is the compensating steps themselves." }
+    },
+    {
+      "situation": "A customer redeems a gift card at a till and online in the same second. Both requests read a balance of €50, both approve €40, and both append a Redeemed event. The balance ends at −€30.",
+      "options": ["37.1a", "37.2a", "37.2c", "37.3a"],
+      "answer": "37.1a",
+      "why": "An append-only log still has the lost-update problem. Appending with an expected stream version, enforced by a unique constraint on (stream, version), makes the second append fail instead of silently succeeding.",
+      "trap": { "option": "37.2a", "text": "An idempotent consumer stops the same event being applied twice. These are two different events, each one valid alone." }
+    },
+    {
+      "situation": "A live dashboard counts deliveries per minute. Every time drivers' phones reconnect after a tunnel, the dashboard shows a dip followed by a spike. The nightly report shows neither.",
+      "options": ["37.2b", "37.3a", "37.1b", "37.2c"],
+      "answer": "37.3a",
+      "why": "The dashboard groups events by when they arrived, not when they happened. Windows on event time, with a watermark and a rule for late data, put each delivery in the minute it actually occurred.",
+      "trap": { "option": "37.2b", "text": "The broker delivered everything, in order per key. The problem is how the consumer buckets events in time." }
+    },
+    {
+      "situation": "The CustomerUpdated event carries the whole customer row. One team renames an internal column, and consumers in three other teams break the same afternoon.",
+      "options": ["37.1b", "37.2a", "37.2c", "37.2b"],
+      "answer": "37.2c",
+      "why": "The topic publishes an internal entity instead of a deliberate contract. Integration events with intent-revealing names, a schema, and a registry that enforces compatibility let the producer refactor without breaking anyone.",
+      "trap": { "option": "37.1b", "text": "37.1b versions events inside one service's own event store. This is a contract between teams." }
+    },
+    {
+      "situation": "A projection rebuild crashes on events written two years ago, because the event class has since gained a required field. Elsewhere, the same missing field quietly reads as zero.",
+      "options": ["37.1b", "37.2c", "37.1a", "37.3a"],
+      "answer": "37.1b",
+      "why": "Stored events keep their old shapes forever. Versioned event types and upcasters that convert old shapes when they're read, tested against stored examples, let the code change without rewriting history.",
+      "trap": { "option": "37.2c", "text": "Schemas and registries protect consumers of a shared topic. Here the problem is reading your own old events." }
+    },
+    {
+      "situation": "Loan approval waits up to 14 days for a document upload. It's built from a status table, a due_at column and a cron job that scans it. After a restart, some reminders went out twice and some never went out.",
+      "options": ["37.4a", "37.4b", "37.2b", "37.3a"],
+      "answer": "37.4b",
+      "why": "Hand-built state machines with scanner jobs reimplement timers, retries and recovery for every process. A workflow engine or durable execution runtime keeps the process's state and timers for you and resumes it exactly where it stopped.",
+      "trap": { "option": "37.4a", "text": "The saga pattern describes the steps and compensations. The pain here is running a long process reliably, which is 37.4b." }
+    }
+  ]
+}

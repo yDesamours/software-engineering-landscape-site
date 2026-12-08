@@ -1,0 +1,125 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "4,000 integrations poll GET /shipments?updated_since every 30 seconds: 11.5 million requests a day to learn about 90,000 status changes.",
+      "options": [
+        "17.1a",
+        "17.1b",
+        "17.2a",
+        "17.2b"
+      ],
+      "answer": "17.1a",
+      "why": "When you know first, push: webhooks delivered from a durable queue, with retries and backoff, per-endpoint isolation, and automatic disabling of endpoints that stay dead.",
+      "trap": {
+        "option": "17.2a",
+        "text": "Managing endpoints comes after deciding to deliver events at all."
+      }
+    },
+    {
+      "situation": "Every order change sends JSON.stringify(order): no event id or type, an internal risk score customers now depend on, and a retry six hours later that carries the order's current status, not the one the event was about.",
+      "options": [
+        "17.1b",
+        "17.1a",
+        "17.1c",
+        "17.2b"
+      ],
+      "answer": "17.1b",
+      "why": "Events need an envelope: a unique id, a type, a timestamp and a version, a payload designed as a public contract, and a body rendered once when the event happens, not when it's delivered.",
+      "trap": {
+        "option": "17.1c",
+        "text": "The payload isn't insecure; it was never designed."
+      }
+    },
+    {
+      "situation": "A receiving endpoint marks orders paid with no authentication, and a user registers http://169.254.169.254/… as a webhook URL, which your worker dutifully calls from inside your network.",
+      "options": [
+        "17.1c",
+        "17.2b",
+        "17.3a",
+        "20.2"
+      ],
+      "answer": "17.1c",
+      "why": "Sign each delivery (HMAC over id, timestamp and body) so receivers can verify it, and control egress: check the resolved address at connect time and refuse private and metadata ranges.",
+      "trap": {
+        "option": "20.2",
+        "text": "General API security, but webhooks add both signing and server-side request forgery."
+      }
+    },
+    {
+      "situation": "A week of support tickets: change our webhook URL, did you send event 88421, resend everything from Saturday's outage. Each one is an engineer running SQL or grepping twelve workers.",
+      "options": [
+        "17.2a",
+        "17.1a",
+        "17.2b",
+        "26.2a"
+      ],
+      "answer": "17.2a",
+      "why": "A management plane lets customers do it themselves: an endpoint API and UI, delivery logs with responses, replay by time window, test events, and secret rotation.",
+      "trap": {
+        "option": "26.2a",
+        "text": "Internal tools would help support; letting customers serve themselves removes the tickets."
+      }
+    },
+    {
+      "situation": "Your handler for a payment provider's webhooks extends subscriptions with no signature check, takes ten seconds, and processes invoice.payment_succeeded twice when the provider retries.",
+      "options": [
+        "17.2b",
+        "17.1c",
+        "17.1a",
+        "15.2a"
+      ],
+      "answer": "17.2b",
+      "why": "Consuming webhooks: verify the signature on the raw body, store the event and return 2xx quickly, process from a queue, deduplicate by event id, and tolerate out-of-order delivery.",
+      "trap": {
+        "option": "15.2a",
+        "text": "15.2a covers payments; this is how to receive anyone's webhooks safely."
+      }
+    },
+    {
+      "situation": "Customers paste full-access API keys with no expiry into a reporting vendor, an agency tool and an automation platform. Revoking one integration means breaking all of them.",
+      "options": [
+        "17.3a",
+        "17.3b",
+        "4.1b",
+        "20.7"
+      ],
+      "answer": "17.3a",
+      "why": "Third-party apps should get delegated access: OAuth for your API, with scopes, per-app grants the customer can see and revoke, and short-lived tokens.",
+      "trap": {
+        "option": "4.1b",
+        "text": "4.1b is your app using someone else's OAuth. Here you are the provider."
+      }
+    },
+    {
+      "situation": "A CRM sync started with one API key in an environment variable. Now each tenant has its own tokens to encrypt, refresh and revoke, and each CRM has its own rate limits and pagination.",
+      "options": [
+        "17.3b",
+        "17.3a",
+        "17.4",
+        "18.2a"
+      ],
+      "answer": "17.3b",
+      "why": "Calling other people's APIs needs a connection object per tenant (credentials, refresh, health), respect for each provider's limits, retries that know which errors are permanent, and sync state that survives failures.",
+      "trap": {
+        "option": "17.3a",
+        "text": "17.3a is others calling you. This is you calling them."
+      }
+    },
+    {
+      "situation": "Every integrations meeting reads the same list: Jira blocking $180k, Salesforce $400k, Slack table stakes. The team builds them one by one, each with its own maintenance burden.",
+      "options": [
+        "17.4",
+        "17.3b",
+        "17.2a",
+        "28.5a"
+      ],
+      "answer": "17.4",
+      "why": "For each integration, decide whether to build it natively, partner (an iPaaS like Zapier or a unified API), or offer a platform others build on, based on depth needed, demand and who will maintain it.",
+      "trap": {
+        "option": "28.5a",
+        "text": "Estimating each one doesn't answer whether to build it at all."
+      }
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "Sync uses updatedSince timestamps. A change made two seconds before a sync never arrives, deleted tasks stay on phones, and a retried create makes a duplicate work order.",
+      "options": [
+        "42.1a",
+        "42.1b",
+        "38.4a",
+        "10.3a"
+      ],
+      "answer": "42.1a",
+      "why": "Offline-first sync needs a server-assigned change cursor, tombstones for deletes, idempotent pushes with client IDs, field-level changes so edits don't overwrite, and a way to remove records that leave a device's scope.",
+      "trap": {
+        "option": "38.4a",
+        "text": "CDC reads the database log; the sync protocol to devices is 42.1a."
+      }
+    },
+    {
+      "situation": "A home screen takes seven sequential requests over weak 4G, the app polls every 30 seconds and drains batteries, and every phone retries at once when an outage ends.",
+      "options": [
+        "42.1b",
+        "42.1a",
+        "10.2a",
+        "22.4"
+      ],
+      "answer": "42.1b",
+      "why": "Design for bad networks: one request per screen, push or long intervals instead of polling, retries and scheduled syncs spread out with jitter, right-sized images, and encrypted local data.",
+      "trap": {
+        "option": "10.2a",
+        "text": "Retry storms are part of it; the article covers the mobile client's whole relationship with the network."
+      }
+    },
+    {
+      "situation": "A housekeeper receives a supervisor's timesheet notification on a shared tablet after logout failed. Supervisors' topics can be joined by anyone, and one hotel's announcement delays everyone else's pushes.",
+      "options": [
+        "42.2a",
+        "14.3",
+        "5.2b",
+        "42.3b"
+      ],
+      "answer": "42.2a",
+      "why": "Multi-tenant push: tokens per device and session, removed server-side on logout, targeting from your own records rather than client-joined topics, fair queues per tenant, and minimal lock-screen content.",
+      "trap": {
+        "option": "14.3",
+        "text": "The push basics were in place; shared devices and tenants are what 42.2a adds."
+      }
+    },
+    {
+      "situation": "A new expense status crashes iOS versions older than 4.2, a stricter length limit rejects offline drafts, and a feature flag sends the v2 response shape to apps without the code.",
+      "options": [
+        "42.3a",
+        "33.1a",
+        "30.2b",
+        "42.1a"
+      ],
+      "answer": "42.3a",
+      "why": "Installed apps can't be updated on demand: treat additions as breaking for old versions, respond according to the app version, build upgrade prompts and kill switches in early, and give managed fleets notice.",
+      "trap": {
+        "option": "33.1a",
+        "text": "Compatibility rules apply, but old app versions in the field change what's safe."
+      }
+    },
+    {
+      "situation": "A researcher extracts the client secret from the Android app, SSO runs in an embedded web view, and a one-year refresh token copied from a backup is used for four months.",
+      "options": [
+        "42.3b",
+        "4.1b",
+        "4.4",
+        "20.6"
+      ],
+      "answer": "42.3b",
+      "why": "Mobile apps are public clients: no secrets, sign-in in the system browser with PKCE, rotating refresh tokens with a grace window for lost responses, device-bound keys and attestation as signals.",
+      "trap": {
+        "option": "4.1b",
+        "text": "OAuth in general is 4.1b; the mobile-specific problems are 42.3b."
+      }
+    },
+    {
+      "situation": "A new table without RLS is readable by anyone with the public key, policies trust a company ID users can edit, and a script creates twelve locations on a three-location plan.",
+      "options": [
+        "42.4a",
+        "4.3",
+        "5.1",
+        "20.5"
+      ],
+      "answer": "42.4a",
+      "why": "With a BaaS, the database is the API: RLS on every table, tenants from claims users can't change, policies that check current membership rather than the token alone, and server functions for rules the database can't express.",
+      "trap": {
+        "option": "4.3",
+        "text": "Authorization models apply, but here every rule must live in the database itself."
+      }
+    }
+  ]
+}

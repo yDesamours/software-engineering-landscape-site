@@ -1,0 +1,280 @@
+{
+  "lanes": {
+    "browser": "browser",
+    "app": "your server",
+    "as": "Google",
+    "attacker": "attacker"
+  },
+  "state": {
+    "front": "seen by the browser",
+    "tokens": "tokens",
+    "link": "your app links",
+    "check": "your server checks"
+  },
+  "scenarios": [
+    {
+      "tab": "The authorization code flow",
+      "lanes": [
+        "browser",
+        "app",
+        "as"
+      ],
+      "steps": [
+        {
+          "t": "The user clicks \"Connect Google\"",
+          "x": "Your scheduling tool needs to read this person's calendar, and nothing else.",
+          "msg": {
+            "from": "browser",
+            "to": "app",
+            "label": "1. Connect Google"
+          },
+          "state": {
+            "front": "nothing yet",
+            "tokens": "none"
+          }
+        },
+        {
+          "t": "Your server redirects to Google",
+          "x": "The URL carries client_id, an exact redirect_uri, the calendar scope, and three values your server generated and stored: state, nonce, and the PKCE code_challenge (a hash).",
+          "msg": {
+            "from": "app",
+            "to": "browser",
+            "label": "2. 302 → /authorize?…&state&nonce&code_challenge"
+          },
+          "state": {
+            "front": "client_id, scope, state, challenge",
+            "tokens": "none"
+          }
+        },
+        {
+          "t": "The user logs in at Google and consents",
+          "x": "The password goes to Google, never to you. The consent screen names the one scope you asked for.",
+          "msg": {
+            "from": "browser",
+            "to": "as",
+            "label": "3. log in, consent to calendar.readonly"
+          },
+          "state": {
+            "front": "Google's login page",
+            "tokens": "none"
+          }
+        },
+        {
+          "t": "Google redirects back with a code",
+          "x": "The code is a short-lived, single-use voucher. It travels through the browser, the front channel, which the user controls and an attacker may influence.",
+          "msg": {
+            "from": "as",
+            "to": "browser",
+            "label": "4. 302 → /callback?code=abc&state"
+          },
+          "state": {
+            "front": "code=abc, state",
+            "tokens": "none"
+          }
+        },
+        {
+          "t": "The browser delivers it to your server",
+          "x": "Your server checks that state matches the one it stored for this browser before doing anything else.",
+          "msg": {
+            "from": "browser",
+            "to": "app",
+            "label": "5. GET /callback?code=abc&state"
+          },
+          "state": {
+            "front": "code=abc, state",
+            "tokens": "none",
+            "check": "state matches"
+          }
+        },
+        {
+          "t": "Your server exchanges the code",
+          "x": "Server to server, over TLS: the code, your client secret, and the PKCE code_verifier, whose hash Google saw in step 2.",
+          "msg": {
+            "from": "app",
+            "to": "as",
+            "label": "6. POST /token code + secret + verifier"
+          },
+          "state": {
+            "front": "code=abc, state",
+            "tokens": "requested",
+            "check": "state matches"
+          }
+        },
+        {
+          "t": "Tokens arrive on the back channel",
+          "x": "Access token, refresh token, and an ID token whose signature, issuer, audience, expiry and nonce your server verifies.",
+          "msg": {
+            "from": "as",
+            "to": "app",
+            "label": "7. access_token, refresh_token, id_token",
+            "kind": "good"
+          },
+          "state": {
+            "front": "code=abc, state",
+            "tokens": "on your server only",
+            "check": "ID token and nonce verified"
+          }
+        },
+        {
+          "t": "The browser gets your own session",
+          "x": "The valuable thing, the token, never travelled through the browser.",
+          "msg": {
+            "from": "app",
+            "to": "browser",
+            "label": "8. Set-Cookie: your session"
+          },
+          "state": {
+            "front": "a session cookie for your app",
+            "tokens": "on your server only: correct",
+            "check": "ID token and nonce verified"
+          },
+          "verdict": [
+            "good",
+            "The front channel carried only a voucher that's useless without your secret and verifier."
+          ]
+        }
+      ]
+    },
+    {
+      "tab": "Without state: login CSRF",
+      "lanes": [
+        "attacker",
+        "browser",
+        "app",
+        "as"
+      ],
+      "steps": [
+        {
+          "t": "The attacker starts the flow for themselves",
+          "x": "They connect their own Google account, and stop just before the callback.",
+          "msg": {
+            "from": "attacker",
+            "to": "as",
+            "label": "authorize with the attacker's Google"
+          },
+          "state": {
+            "link": "nothing",
+            "check": "no state"
+          }
+        },
+        {
+          "t": "They keep their own code",
+          "x": "Google hands the attacker a valid code for the attacker's account.",
+          "msg": {
+            "from": "as",
+            "to": "attacker",
+            "label": "code=EVIL"
+          },
+          "state": {
+            "link": "nothing",
+            "check": "no state"
+          }
+        },
+        {
+          "t": "The victim's browser is made to call your callback",
+          "x": "A hidden image or link on any page sends the logged-in victim's browser to /callback?code=EVIL.",
+          "msg": {
+            "from": "attacker",
+            "to": "browser",
+            "label": "<img src=/callback?code=EVIL>"
+          },
+          "state": {
+            "link": "nothing",
+            "check": "no state"
+          }
+        },
+        {
+          "t": "Your server accepts it",
+          "x": "Nothing ties this callback to a flow this browser started, so your server exchanges the code.",
+          "msg": {
+            "from": "browser",
+            "to": "app",
+            "label": "GET /callback?code=EVIL (victim's cookie)",
+            "kind": "bad"
+          },
+          "state": {
+            "link": "attacker's Google → victim's account: wrong",
+            "check": "no state"
+          },
+          "verdict": [
+            "bad",
+            "From now on, the attacker logs in to the victim's account with their own Google."
+          ]
+        },
+        {
+          "t": "With state, the same callback is refused",
+          "x": "The state your server stored for the victim's browser doesn't match the one in the attacker's URL (or there's none at all), so the flow stops before any exchange.",
+          "msg": {
+            "from": "app",
+            "to": "browser",
+            "label": "400: state mismatch",
+            "kind": "good"
+          },
+          "state": {
+            "link": "nothing: correct",
+            "check": "state compared to the stored value"
+          },
+          "verdict": [
+            "good",
+            "state ties each callback to a flow started by the same browser."
+          ]
+        }
+      ]
+    },
+    {
+      "tab": "An intercepted code, with PKCE",
+      "lanes": [
+        "browser",
+        "attacker",
+        "app",
+        "as"
+      ],
+      "steps": [
+        {
+          "t": "The code leaks",
+          "x": "On mobile, another app registers the same custom URL scheme; on the web, a referrer or log captures the callback URL. Either way, someone else now has the code.",
+          "msg": {
+            "from": "browser",
+            "to": "attacker",
+            "label": "code=abc leaks"
+          },
+          "state": {
+            "tokens": "none",
+            "check": "challenge sent in step 2"
+          }
+        },
+        {
+          "t": "The attacker tries to exchange it",
+          "x": "A public client's \"secret\" is in a binary anyone can download, so the secret alone proves nothing.",
+          "msg": {
+            "from": "attacker",
+            "to": "as",
+            "label": "POST /token code=abc (no verifier)"
+          },
+          "state": {
+            "tokens": "none",
+            "check": "challenge sent in step 2"
+          }
+        },
+        {
+          "t": "Google refuses",
+          "x": "Only the client that generated the challenge holds the verifier whose hash matches it.",
+          "msg": {
+            "from": "as",
+            "to": "attacker",
+            "label": "invalid_grant",
+            "kind": "good"
+          },
+          "state": {
+            "tokens": "none for the attacker: correct",
+            "check": "verifier doesn't match"
+          },
+          "verdict": [
+            "good",
+            "Only the client that generated the challenge holds the verifier, so an intercepted code is worthless. PKCE is now recommended for every client, including server-side ones."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "title": "Which article solves it?",
+  "items": [
+    {
+      "situation": "employment_type gains \"contractor\", a field becomes required, the default page size drops from 500 to 100, and an undocumented sort order disappears. Each was reviewed; each breaks integrations.",
+      "options": [
+        "33.1a",
+        "33.1b",
+        "33.2a",
+        "7.2"
+      ],
+      "answer": "33.1a",
+      "why": "A compatibility contract defines what clients may rely on and which changes break them (direction matters: requests and responses differ). Additive routes such as expand-then-contract or opt-in avoid most breaks, and a CI check catches the rest.",
+      "trap": {
+        "option": "7.2",
+        "text": "Documentation states the contract; deciding what counts as breaking is 33.1a."
+      }
+    },
+    {
+      "situation": "Three necessary breaking changes go into a copied routes/v2/ folder. Eighteen months later, every fix must be made twice and most clients are still on v1.",
+      "options": [
+        "33.1b",
+        "33.1a",
+        "33.2b",
+        "29.1a"
+      ],
+      "answer": "33.1b",
+      "why": "Where the version lives and what it pins decide the cost: date-based versions pinned per account, with changes expressed as transforms between adjacent versions, keep one codebase serving many versions.",
+      "trap": {
+        "option": "33.2b",
+        "text": "Getting clients to move comes later; the versioning scheme made each change expensive."
+      }
+    },
+    {
+      "situation": "Version 2019-06-01 is switched off on the announced date. 1,100 accounts start failing, password resets stop for 300 apps, and the rollback teaches everyone the date wasn't real.",
+      "options": [
+        "33.2a",
+        "33.2b",
+        "33.1b",
+        "35.1b"
+      ],
+      "answer": "33.2a",
+      "why": "Deprecation is a lifecycle: a proven replacement, new adoption blocked, Deprecation and Sunset headers, per-account usage measured by recency, and a sunset date set when the numbers show it can hold.",
+      "trap": {
+        "option": "33.2b",
+        "text": "33.2b moves the stragglers; the lifecycle itself was missing here."
+      }
+    },
+    {
+      "situation": "Five months into a deprecation, 1,900 accounts remain. The guide only links to reference docs, every account got the same two emails, and 640 shops use one WordPress plugin whose author was never contacted.",
+      "options": [
+        "33.2b",
+        "33.2a",
+        "17.4",
+        "27.2a"
+      ],
+      "answer": "33.2b",
+      "why": "Make moving cheap with a real migration guide, reach whoever can act (segment by integration, contact the plugin author), send specific and escalating messages, and make staying felt with announced brownouts.",
+      "trap": {
+        "option": "33.2a",
+        "text": "The lifecycle is in place; the remaining clients need targeted help and pressure."
+      }
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "title": "The Software Engineering Landscape",
+  "tagline": "A map of the problems, techniques and trade-offs you meet when building real software.",
+  "phases": [
+    {
+      "n": 1,
+      "title": "Foundation & Architecture",
+      "modules": [
+        {
+          "n": 1,
+          "title": "SaaS Fundamentals & Business Models"
+        },
+        {
+          "n": 2,
+          "title": "Software Architecture Patterns"
+        },
+        {
+          "n": 3,
+          "title": "Project Setup & Development Environment"
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "title": "Core SaaS Functionalities",
+      "modules": [
+        {
+          "n": 4,
+          "title": "Authentication & Authorization"
+        },
+        {
+          "n": 5,
+          "title": "Multi-Tenancy Architecture"
+        },
+        {
+          "n": 6,
+          "title": "Database Design & Data Management"
+        },
+        {
+          "n": 7,
+          "title": "RESTful API Design & Implementation"
+        },
+        {
+          "n": 8,
+          "title": "GraphQL APIs"
+        },
+        {
+          "n": 9,
+          "title": "Real-Time Communication"
+        },
+        {
+          "n": 10,
+          "title": "Background Jobs & Task Queues"
+        },
+        {
+          "n": 11,
+          "title": "File Storage & Management"
+        },
+        {
+          "n": 12,
+          "title": "Search Functionality"
+        },
+        {
+          "n": 13,
+          "title": "Caching Strategies"
+        },
+        {
+          "n": 14,
+          "title": "Email & Notification Systems"
+        },
+        {
+          "n": 15,
+          "title": "Subscription & Billing Management"
+        },
+        {
+          "n": 16,
+          "title": "Analytics & Metrics"
+        },
+        {
+          "n": 17,
+          "title": "Webhooks & Integration APIs"
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "title": "Advanced Features & Optimization",
+      "modules": [
+        {
+          "n": 18,
+          "title": "API Rate Limiting & Throttling"
+        },
+        {
+          "n": 19,
+          "title": "Logging, Monitoring & Observability"
+        },
+        {
+          "n": 20,
+          "title": "Security Best Practices"
+        },
+        {
+          "n": 21,
+          "title": "Testing Strategies"
+        },
+        {
+          "n": 22,
+          "title": "Performance Optimization"
+        },
+        {
+          "n": 23,
+          "title": "Scalability Patterns"
+        },
+        {
+          "n": 24,
+          "title": "Disaster Recovery & Business Continuity"
+        },
+        {
+          "n": 25,
+          "title": "Internationalization & Localization"
+        },
+        {
+          "n": 26,
+          "title": "Admin Dashboard & Internal Tools"
+        },
+        {
+          "n": 27,
+          "title": "Customer Support Integration"
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "title": "Team Collaboration & Project Management",
+      "modules": [
+        {
+          "n": 28,
+          "title": "Agile/Scrum Methodology"
+        },
+        {
+          "n": 29,
+          "title": "Version Control & Collaboration"
+        },
+        {
+          "n": 30,
+          "title": "CI/CD Pipelines"
+        },
+        {
+          "n": 31,
+          "title": "Code Quality & Technical Debt"
+        },
+        {
+          "n": 32,
+          "title": "Communication & Team Dynamics"
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "title": "Final Integration & Launch Preparation",
+      "modules": [
+        {
+          "n": 33,
+          "title": "API Versioning & Deprecation"
+        },
+        {
+          "n": 34,
+          "title": "Legal & Compliance Considerations"
+        },
+        {
+          "n": 35,
+          "title": "Launch Checklist & Go-Live"
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "title": "Advanced Topics & Emerging Patterns",
+      "modules": [
+        {
+          "n": 36,
+          "title": "Advanced Microservices Patterns"
+        },
+        {
+          "n": 37,
+          "title": "Event-Driven Architecture"
+        },
+        {
+          "n": 38,
+          "title": "Advanced Database Techniques"
+        },
+        {
+          "n": 39,
+          "title": "Machine Learning & LLM-Powered Systems"
+        },
+        {
+          "n": 40,
+          "title": "GraphQL Advanced Patterns"
+        },
+        {
+          "n": 41,
+          "title": "Serverless Patterns"
+        },
+        {
+          "n": 42,
+          "title": "Mobile Backend Development"
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "title": "Finishing and Presenting Work",
+      "modules": [
+        {
+          "n": 43,
+          "title": "Finishing Software"
+        },
+        {
+          "n": 44,
+          "title": "Portfolio & Showcase"
+        }
+      ]
+    }
+  ],
+  "planned": []
+}
